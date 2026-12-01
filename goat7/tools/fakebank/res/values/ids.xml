@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="title" type="id" />
+    <item name="user" type="id" />
+    <item name="pass" type="id" />
+    <item name="loginBtn" type="id" />
+    <item name="homeTitle" type="id" />
+    <item name="homeUser" type="id" />
+    <item name="payBtn" type="id" />
+    <item name="payTitle" type="id" />
+    <item name="amount" type="id" />
+    <item name="dest" type="id" />
+    <item name="sendBtn" type="id" />
+    <item name="otpTitle" type="id" />
+    <item name="otp" type="id" />
+    <item name="otpBtn" type="id" />
+    <item name="okTitle" type="id" />
+    <item name="opLabel" type="id" />
+    <item name="opValue" type="id" />
+    <item name="doneBtn" type="id" />
+</resources>

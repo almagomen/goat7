@@ -1,0 +1,40 @@
+# Secretos y estado local
+goat7/data/
+goat7/server/data/
+**/backups/
+**/panel.env
+**/.env
+!**/.env.example
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.pid
+*.key
+binance-master.key
+email-codes.log
+.sent-confirms.jsonl
+
+# Dependencias y artefactos de build
+**/node_modules/
+**/.venv/
+**/__pycache__/
+*.pyc
+goat7/agent/build/
+goat7/agent/dist/
+goat7/agent/*.egg-info/
+goat7/server/dist/
+goat7/tools/fakebank/build/
+
+# Artefactos del vendor (solo locales)
+Silver5-Payments.exe
+Silver5-Payments.exe_extracted/
+analysis_decomp/
+analysis_strings/
+capture/
+/tools/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

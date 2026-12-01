@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "goat7-agent"
+version = "0.1.0"
+description = "Agente de escritorio GOAT7 (clon): telefonos, Chrome, pagos y recon"
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+
+[project.scripts]
+goat7-agent = "goat7_agent.app:main"
+
+[tool.setuptools]
+packages = ["goat7_agent"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }

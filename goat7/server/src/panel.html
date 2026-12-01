@@ -1,0 +1,3635 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOAT7 — Panel</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #070b16;
+    --panel: #0d1424;
+    --panel2: #111a2e;
+    --line: #1d2a44;
+    --text: #e8edf7;
+    --muted: #8b98b3;
+    --accent: #4f7cff;
+    --accent2: #7aa2ff;
+    --ok: #38d39f;
+    --warn: #f5b84b;
+    --bad: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 80% -10%, #16224a 0%, var(--bg) 55%);
+    color: var(--text);
+    font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  .layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+  aside {
+    border-right: 1px solid var(--line);
+    background: rgba(8, 13, 26, .86);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(145deg, #4f7cff, #8b5cf6);
+    display: grid; place-items: center; font-weight: 800; color: white;
+  }
+  .brand small { display: block; color: var(--muted); font-size: 10px; letter-spacing: .14em; }
+  .brand strong { font-size: 15px; letter-spacing: .02em; }
+  nav { display: flex; flex-direction: column; gap: 4px; }
+  nav button {
+    display: flex; align-items: center; gap: 10px;
+    background: transparent; border: 0; color: var(--muted);
+    padding: 10px 12px; border-radius: 9px; text-align: left; width: 100%;
+  }
+  nav button:hover { background: #101a30; color: var(--text); }
+  nav button.active { background: #14213d; color: white; box-shadow: inset 0 0 0 1px #20345c; }
+  .sidebar-foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); font-size: 12px; }
+  main { padding: 34px 40px 60px; max-width: 1240px; width: 100%; }
+  h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: -.02em; }
+  h2 { margin: 0 0 14px; font-size: 18px; }
+  p { margin: 0; }
+  .eyebrow { color: var(--accent2); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 8px; }
+  .hero { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; margin-bottom: 26px; }
+  .hero p { color: var(--muted); max-width: 620px; }
+  .grid { display: grid; gap: 14px; }
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 22px; }
+  .card, .panel {
+    background: linear-gradient(180deg, var(--panel2), var(--panel));
+    border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+  }
+  .stat-label { color: var(--muted); font-size: 12px; }
+  .stat-value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .panel { margin-bottom: 18px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 14px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .btn, .primary, .ghost, .danger {
+    border: 1px solid var(--line); background: #121d33; color: var(--text);
+    padding: 9px 14px; border-radius: 9px; font-weight: 600;
+  }
+  .btn:hover, .ghost:hover { border-color: #2c4574; }
+  .primary { background: linear-gradient(180deg, #5b86ff, #3f68e6); border-color: #5b86ff; color: white; }
+  .danger { background: #2a1220; border-color: #57223a; color: #ff9db2; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .steps { display: grid; gap: 10px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #16213a; }
+  .step:last-child { border-bottom: 0; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; flex: 0 0 auto; margin-top: 1px; }
+  .dot.done { background: #103a2e; color: var(--ok); border: 1px solid #1d6b55; }
+  .dot.pending { background: #2a2412; color: var(--warn); border: 1px solid #6b571d; }
+  .step-title { font-weight: 600; }
+  .step-sub { color: var(--muted); font-size: 12px; }
+  .accounts { display: grid; gap: 12px; }
+  .account { display: flex; justify-content: space-between; gap: 18px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #0c1424; }
+  .account strong { display: block; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chip { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .chip.ok { color: var(--ok); border-color: #1d6b55; background: #0d2a22; }
+  .chip.bad { color: var(--bad); border-color: #6b2333; background: #2a1018; }
+  .chip.warn { color: var(--warn); border-color: #6b571d; background: #2a2412; }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form .full { grid-column: 1 / -1; }
+  label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--line);
+    background: #080f1d; color: var(--text); outline: none;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { border-color: #33549a; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  .ipbox { display: flex; gap: 10px; align-items: center; padding: 12px 14px; background: #080f1d; border: 1px solid var(--line); border-radius: 10px; }
+  .ipbox code { font-size: 15px; color: var(--accent2); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #16213a; vertical-align: top; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+  td { font-size: 13px; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--line); }
+  .badge.ok { color: var(--ok); border-color: #1d6b55; background: #0d2a22; }
+  .badge.bad { color: var(--bad); border-color: #6b2333; background: #2a1018; }
+  .badge.warn { color: var(--warn); border-color: #6b571d; background: #2a2412; }
+  .badge.muted { color: var(--muted); }
+  .empty { padding: 30px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; }
+  .error { background: #2a1018; border: 1px solid #6b2333; color: #ffb3c1; padding: 10px 12px; border-radius: 9px; margin-bottom: 14px; }
+  .notice { background: #0d2a22; border: 1px solid #1d6b55; color: #a9f0d6; padding: 10px 12px; border-radius: 9px; margin-bottom: 14px; }
+  .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  .login { width: 390px; max-width: 100%; }
+  .login h1 { font-size: 24px; }
+  .login .form { grid-template-columns: 1fr; }
+  .login .brand { padding: 0; margin-bottom: 22px; }
+  .kpis { display: flex; gap: 24px; flex-wrap: wrap; }
+  .kpi { min-width: 100px; }
+  .kpi span { display: block; color: var(--muted); font-size: 11px; }
+  .kpi strong { font-size: 20px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .plan-card {
+    border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: #0b1324;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .plan-card.current { border-color: #2b5a9e; box-shadow: inset 0 0 0 1px #23477f; }
+  .plan-price { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  .plan-limits { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+  .plan-features { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.65; }
+  .link { color: var(--accent2); background: none; border: 0; padding: 0; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .shot { margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #080f1d; }
+  .shot img { width: 100%; height: 220px; object-fit: contain; display: block; background: #05080f; }
+  .shot figcaption { padding: 8px 10px; font-size: 12px; }
+  .xml {
+    max-height: 320px; overflow: auto; background: #05080f; border: 1px solid var(--line);
+    border-radius: 8px; padding: 10px; font-size: 11px; line-height: 1.45;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  details summary { cursor: pointer; color: var(--accent2); }
+  .chat-wrap { display: grid; grid-template-columns: 300px 1fr; gap: 0; border-top: 1px solid var(--line); min-height: 460px; }
+  .chat-list { border-right: 1px solid var(--line); overflow: auto; max-height: 560px; }
+  .chat-item {
+    display: block; width: 100%; text-align: left; padding: 12px 14px; border: 0;
+    border-bottom: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer;
+  }
+  .chat-item:hover { background: #0f1729; }
+  .chat-item.active { background: #101b31; border-left: 2px solid var(--accent); }
+  .chat-item .who { font-size: 13px; display: flex; justify-content: space-between; gap: 8px; }
+  .chat-item .prev { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-pane { display: flex; flex-direction: column; min-height: 460px; }
+  .chat-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .chat-body { flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; max-height: 420px; }
+  .bubble { max-width: 72%; padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+  .bubble.self { align-self: flex-end; background: #16305c; border: 1px solid #23477f; }
+  .bubble.other { align-self: flex-start; background: #101a2c; border: 1px solid var(--line); }
+  .bubble.system { align-self: center; background: #0d2a22; border: 1px solid #1d6b55; font-size: 12px; }
+  .bubble .meta { display: block; margin-top: 4px; font-size: 10px; color: var(--muted); }
+  .bubble.failed { border-color: #6b2333; }
+  .chat-compose { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .chat-compose input { flex: 1; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { flex-direction: row; align-items: center; overflow-x: auto; padding: 10px; }
+    .brand small, .sidebar-foot { display: none; }
+    nav { flex-direction: row; }
+    nav button { white-space: nowrap; }
+    main { padding: 22px 16px 50px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .form { grid-template-columns: 1fr; }
+    .hero { flex-direction: column; }
+    .chat-wrap { grid-template-columns: 1fr; }
+    .chat-list { max-height: 220px; border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const state = {
+  token: localStorage.getItem("s5.panel.token") || "",
+  user: null,
+  business: null,
+  accounts: [],
+  setup: null,
+  dashboard: null,
+  egress: null,
+  view: "home",
+  selected: null,
+  orders: [],
+  pending: "",
+  error: "",
+  notice: "",
+  recon: [],
+  reconSession: null,
+  shotUrls: [],
+  integrations: [],
+  bankAccounts: [],
+  p2pStats: null,
+  pauses: [],
+  holds: [],
+  orderActions: [],
+  payOrder: null,
+  threads: [],
+  chatAccount: null,
+  chatThread: null,
+  chatMessages: [],
+  chatOrder: null,
+  ads: [],
+  adActions: [],
+  templates: [],
+  priceRefs: [],
+  adsAccount: null,
+  analytics: null,
+  clients: [],
+  subscription: null,
+  plans: [],
+  team: { operators: [], sessions: [], security: null, audit: [] },
+  teamEnrollment: null,
+  teamRecovery: [],
+  teamTempPassword: "",
+  profile: null,
+  notificationPrefs: null,
+  notifications: [],
+  notificationsUnread: 0,
+  kyc: null,
+  adminToken: localStorage.getItem("s5.panel.adminToken") || "",
+  adminTab: "kyc",
+  adminKyc: [],
+  adminOutbox: [],
+  adminOutboxSummary: [],
+  adminOutboxPending: 0,
+  adminAudit: [],
+  recoverMode: "",
+  recoverEmail: "",
+};
+
+const app = document.querySelector("#app");
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[ch]));
+}
+
+function money(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return esc(value);
+  return number.toLocaleString("es-VE", { maximumFractionDigits: 2 });
+}
+
+function when(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return esc(value);
+  return date.toLocaleString("es-VE", { dateStyle: "short", timeStyle: "short" });
+}
+
+function badge(status) {
+  const value = String(status || "").toUpperCase();
+  const cls = value.includes("COMPLETED") ? "ok" : value.includes("CANCEL") ? "bad" : value ? "warn" : "muted";
+  return `<span class="badge ${cls}">${esc(value || "—")}</span>`;
+}
+
+function permissionChip(label, value, good) {
+  const cls = value === null || value === undefined ? "" : value === good ? "ok" : "bad";
+  return `<span class="chip ${cls}">${esc(label)}: ${value === null || value === undefined ? "—" : value ? "sí" : "no"}</span>`;
+}
+
+async function api(path, options = {}) {
+  const headers = Object.assign({}, options.headers || {});
+  if (state.token) headers.authorization = "Bearer " + state.token;
+  let body;
+  if (options.body !== undefined) {
+    headers["content-type"] = "application/json";
+    body = JSON.stringify(options.body);
+  }
+  const response = await fetch(path, { method: options.method || "GET", headers, body });
+  const text = await response.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+  if (!response.ok) {
+    const error = new Error((data && data.error && data.error.message) || (data && data.message) || ("HTTP " + response.status));
+    error.code = (data && data.error && data.error.code) || (data && data.code);
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+async function apiAdmin(path, options = {}) {
+  const headers = Object.assign({ authorization: "Bearer " + state.adminToken }, options.headers || {});
+  let body;
+  if (options.body !== undefined) {
+    headers["content-type"] = "application/json";
+    body = JSON.stringify(options.body);
+  }
+  const response = await fetch(path, { method: options.method || "GET", headers, body });
+  const text = await response.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+  if (response.status === 401) {
+    state.adminToken = "";
+    localStorage.removeItem("s5.panel.adminToken");
+  }
+  if (!response.ok) {
+    const error = new Error((data && data.error && data.error.message) || (data && data.message) || ("HTTP " + response.status));
+    error.code = (data && data.error && data.error.code) || (data && data.code);
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+function setToken(token) {
+  state.token = token;
+  localStorage.setItem("s5.panel.token", token);
+}
+
+function logout() {
+  state.token = "";
+  state.user = null;
+  state.business = null;
+  state.accounts = [];
+  state.setup = null;
+  state.dashboard = null;
+  state.egress = null;
+  state.selected = null;
+  state.orders = [];
+  state.view = "home";
+  state.recon = [];
+  state.reconSession = null;
+  for (const url of state.shotUrls) URL.revokeObjectURL(url);
+  state.shotUrls = [];
+  state.integrations = [];
+  state.bankAccounts = [];
+  state.p2pStats = null;
+  state.pauses = [];
+  state.holds = [];
+  state.payOrder = null;
+  state.subscription = null;
+  state.plans = [];
+  state.team = { operators: [], sessions: [], security: null, audit: [] };
+  state.teamEnrollment = null;
+  state.teamRecovery = [];
+  state.teamTempPassword = "";
+  state.profile = null;
+  state.notificationPrefs = null;
+  state.notifications = [];
+  state.notificationsUnread = 0;
+  state.kyc = null;
+  state.adminToken = "";
+  state.adminKyc = [];
+  state.adminOutbox = [];
+  state.adminOutboxSummary = [];
+  state.adminOutboxPending = 0;
+  state.adminAudit = [];
+  state.recoverMode = "";
+  state.recoverEmail = "";
+  state.error = "";
+  state.notice = "";
+  localStorage.removeItem("s5.panel.adminToken");
+  localStorage.removeItem("s5.panel.token");
+  render();
+}
+
+async function loadAll() {
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const [me, accounts, setup, dashboard, egress, billing, unread] = await Promise.all([
+    api("/api/v1/users/me"),
+    api("/api/v1/binance-accounts/user-accounts"),
+    api("/api/v1/setup-status"),
+    api("/api/v1/dashboard/home-summary?tz=" + encodeURIComponent(timezone)),
+    api("/api/v1/binance-accounts/egress-ip"),
+    api("/api/v1/subscription"),
+    api("/api/v1/notifications/unread-count"),
+  ]);
+  state.user = me.user;
+  state.business = me.business;
+  state.accounts = (accounts && accounts.data) || [];
+  state.setup = (setup && setup.setup) || setup;
+  state.dashboard = dashboard;
+  state.egress = egress;
+  state.subscription = (billing && billing.data) || null;
+  state.plans = (billing && billing.data && billing.data.plans) || [];
+  state.notificationsUnread = (unread && unread.data && unread.data.unreadCount) || 0;
+}
+
+async function loadOrders(accountId) {
+  if (!accountId) { state.orders = []; return; }
+  const response = await api("/api/v1/binance-accounts/" + encodeURIComponent(accountId) + "/orders?limit=100");
+  state.orders = ((response && response.data) || []).map((order) => ({ ...order, accountId }));
+}
+
+function accountById(id) {
+  return state.accounts.find((account) => account.id === id) || null;
+}
+
+function render() {
+  if (!state.token || !state.user) {
+    renderLogin();
+    return;
+  }
+  const content = state.view === "binance" ? binanceView()
+    : state.view === "orders" ? ordersView()
+    : state.view === "account" ? accountDetailView()
+    : state.view === "recon" ? reconView()
+    : state.view === "pagos" ? p2pView()
+    : state.view === "chats" ? chatsView()
+    : state.view === "anuncios" ? adsView()
+    : state.view === "metricas" ? metricsView()
+    : state.view === "suscripcion" ? subscriptionView()
+    : state.view === "equipo" ? teamView()
+    : state.view === "cuenta" ? accountView()
+    : state.view === "compliance" ? complianceView()
+    : state.view === "admin" ? adminView()
+    : state.view === "settings" ? settingsView()
+    : homeView();
+  app.innerHTML = `
+    <div class="layout">
+      <aside>
+        <div class="brand">
+          <div class="brand-mark">S5</div>
+          <div><strong>GOAT7</strong><small>OPERATION SYSTEM</small></div>
+        </div>
+        <nav>
+          ${navButton("home", "Inicio")}
+          ${navButton("binance", "Binance")}
+          ${navButton("orders", "Órdenes")}
+          ${navButton("chats", "Chats")}
+          ${navButton("anuncios", "Anuncios")}
+          ${navButton("metricas", "Métricas")}
+          ${navButton("pagos", "Pagos")}
+          ${navButton("recon", "Recon")}
+          ${navButton("suscripcion", "Suscripción")}
+          ${navButton("equipo", "Equipo")}
+          ${navButton("compliance", "Compliance")}
+          ${navButton("cuenta", "Mi cuenta")}
+          ${navButton("admin", "Admin")}
+          ${navButton("settings", "Ajustes")}
+        </nav>
+        <div class="sidebar-foot">
+          <div>${esc(state.user.email)}</div>
+          <div class="small">${esc(state.business && state.business.name || "")}</div>
+        </div>
+      </aside>
+      <main>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+          <button class="btn" data-nav="cuenta">Avisos <span class="badge ${state.notificationsUnread ? "bad" : "muted"}">${esc(state.notificationsUnread)}</span></button>
+        </div>
+        ${state.error ? `<div class="error">${esc(state.error)}</div>` : ""}
+        ${state.notice ? `<div class="notice">${esc(state.notice)}</div>` : ""}
+        ${content}
+      </main>
+    </div>`;
+  bind();
+}
+
+function navButton(view, label) {
+  return `<button data-nav="${view}" class="${state.view === view ? "active" : ""}">${label}</button>`;
+}
+
+function renderLogin(message = "") {
+  const need2fa = Boolean(state.pending);
+  const recover = state.recoverMode;
+  const title = need2fa ? "Verificación" : recover === "forgot" ? "Recuperar acceso" : recover === "reset" ? "Nueva contraseña" : "Entrar";
+  const subtitle = need2fa
+    ? "Ingresá el código de 6 dígitos."
+    : recover === "forgot"
+      ? "Mandamos un código de 6 dígitos al email de la cuenta."
+      : recover === "reset"
+        ? "Ingresá el código recibido y la contraseña nueva."
+        : "Panel de operaciones.";
+  app.innerHTML = `
+    <div class="login-wrap">
+      <div class="login card">
+        <div class="brand">
+          <div class="brand-mark">S5</div>
+          <div><strong>GOAT7</strong><small>OPERATION SYSTEM</small></div>
+        </div>
+        <h1>${title}</h1>
+        <p class="muted small">${subtitle}</p>
+        ${message ? `<div class="error" style="margin-top:14px">${esc(message)}</div>` : ""}
+        ${state.notice && !message ? `<div class="notice" style="margin-top:14px">${esc(state.notice)}</div>` : ""}
+        ${need2fa ? `
+          <form id="twofa-form" class="form" style="margin-top:16px">
+            <div class="full"><label>Código</label><input name="code" inputmode="numeric" autocomplete="one-time-code" required></div>
+            <div class="full"><button class="primary" type="submit">Verificar</button></div>
+          </form>
+        ` : recover === "forgot" ? `
+          <form id="forgot-form" class="form" style="margin-top:16px">
+            <div class="full"><label>Email</label><input name="email" type="email" autocomplete="username" value="${esc(state.recoverEmail)}" required></div>
+            <div class="full"><button class="primary" type="submit">Mandarme el código</button></div>
+            <div class="full"><button class="link" type="button" data-recover-back>Volver al login</button></div>
+          </form>
+        ` : recover === "reset" ? `
+          <form id="reset-form" class="form" style="margin-top:16px">
+            <div class="full"><label>Email</label><input name="email" type="email" autocomplete="username" value="${esc(state.recoverEmail)}" required></div>
+            <div class="full"><label>Código</label><input name="code" inputmode="numeric" autocomplete="one-time-code" required></div>
+            <div class="full"><label>Contraseña nueva</label><input name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+            <div class="full"><button class="primary" type="submit">Cambiar contraseña</button></div>
+            <div class="full"><button class="link" type="button" data-recover-back>Volver al login</button></div>
+          </form>
+        ` : `
+          <form id="login-form" class="form" style="margin-top:16px">
+            <div class="full"><label>Email</label><input name="email" type="email" autocomplete="username" required></div>
+            <div class="full"><label>Contraseña</label><input name="password" type="password" autocomplete="current-password" required></div>
+            <div class="full"><button class="primary" type="submit">Entrar</button></div>
+            <div class="full"><button class="link" type="button" data-recover-forgot>¿Olvidaste tu contraseña?</button></div>
+          </form>
+        `}
+      </div>
+    </div>`;
+  bind();
+}
+
+function homeView() {
+  const setup = state.setup || { pasos: [], hechos: 0, total: 4 };
+  const dashboard = state.dashboard || { completed: 0, cancelled: 0, volumeUsdt: 0, topFiat: null };
+  const billing = state.subscription || {};
+  const subInfo = billing.subscription || {};
+  const credits = billing.credits || (state.business && state.business.credits) || {};
+  const plan = state.business && state.business.plan ? state.business.plan : {};
+  const planStatus = subInfo.status || plan.status || "trial";
+  const planName = subInfo.planName || plan.name || "—";
+  const daysLeft = Number(subInfo.daysLeft || 0);
+  const billingBanner = planStatus === "trial"
+    ? `<div class="notice">Prueba: quedan ${esc(daysLeft)} días. <button class="link" data-nav="suscripcion">Activar plan</button></div>`
+    : planStatus === "expired" || planStatus === "cancelled"
+      ? `<div class="error">El plan está ${planStatus === "expired" ? "vencido" : "cancelado"}. <button class="link" data-nav="suscripcion">Renovar</button></div>`
+      : "";
+  const passwordBanner = state.user && state.user.mustChangePassword
+    ? `<div class="notice">Tenés una contraseña inicial pendiente de cambio. <button class="link" data-nav="equipo">Ir a seguridad</button></div>`
+    : "";
+  const steps = (setup.pasos || []).map((step) => {
+    const done = step.estado === "hecho";
+    const subSteps = (step.subPasos || []).map((item) =>
+      `<div class="step-sub">${item.estado === "hecho" ? "✓" : "·"} ${esc(labelStep(item.clave))}</div>`
+    ).join("");
+    return `<div class="step">
+      <div class="dot ${done ? "done" : "pending"}">${done ? "✓" : "·"}</div>
+      <div><div class="step-title">${esc(labelStep(step.clave))}</div>${subSteps || `<div class="step-sub">${done ? "Listo" : "Pendiente"}</div>`}</div>
+    </div>`;
+  }).join("");
+  return `
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Inicio</div>
+        <h1>Hola, ${esc(state.user.firstName || (state.user.email || "").split("@")[0])}</h1>
+        <p>Conectá tu cuenta de Binance y el panel empieza a leer tus órdenes P2P. Los pagos automáticos llegan en la próxima fase.</p>
+      </div>
+      <button class="primary" data-nav="binance">Conectar Binance</button>
+    </section>
+    ${billingBanner}
+    ${passwordBanner}
+    <div class="grid stats">
+      <div class="card"><div class="stat-label">Completadas</div><div class="stat-value">${esc(dashboard.completed)}</div></div>
+      <div class="card"><div class="stat-label">Canceladas</div><div class="stat-value">${esc(dashboard.cancelled)}</div></div>
+      <div class="card"><div class="stat-label">Volumen USDT</div><div class="stat-value">${esc(money(dashboard.volumeUsdt))}</div></div>
+      <div class="card"><div class="stat-label">Fiat principal</div><div class="stat-value">${esc(dashboard.topFiat || "—")}</div></div>
+      <div class="card"><div class="stat-label">Plan</div><div class="stat-value">${esc(planName)}</div><div class="muted small">${esc(planStatus)}${daysLeft ? ` · ${esc(daysLeft)} días` : ""}</div></div>
+      <div class="card"><div class="stat-label">Créditos</div><div class="stat-value">${esc(credits.balance || "—")}</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Configuración</h2><span class="muted small">${esc(setup.hechos)} de ${esc(setup.total)} listos</span></div>
+      <div class="steps">${steps || `<div class="empty">Sin pasos.</div>`}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Cuentas de Binance</h2><button class="btn" data-nav="binance">Agregar</button></div>
+      ${accountsList()}
+    </div>`;
+}
+
+function labelStep(key) {
+  return ({
+    binance: "Cuenta de Binance",
+    bot_posicionamiento: "Bot de posicionamiento",
+    pagos_automaticos: "Pagos automáticos",
+    mensajes_automaticos: "Mensajes automáticos",
+    dispositivo: "Dispositivo",
+    cuenta_bancaria: "Cuenta bancaria",
+    integracion_bancaria: "Integración bancaria",
+    anuncio_automatizado: "Anuncio automatizado",
+  })[key] || key;
+}
+
+function accountsList() {
+  if (!state.accounts.length) {
+    return `<div class="empty">Todavía no hay cuentas conectadas.<br><button class="link" data-nav="binance">Conectar la primera</button></div>`;
+  }
+  return `<div class="accounts">${state.accounts.map((account) => {
+    const permissions = account.keyPermissions || {};
+    return `<div class="account">
+      <div>
+        <strong>${esc(account.name)}</strong>
+        <div class="muted small">${esc(account.exchange)} · ${esc(account.username || "sin usuario")} · ${esc(account.currency)}</div>
+        <div class="chips">
+          ${permissionChip("IP", permissions.ipRestricted, true)}
+          ${permissionChip("Trading", permissions.canTrade, true)}
+          ${permissionChip("Retiros", permissions.canWithdraw, false)}
+          <span class="chip">${esc(account.orderCount || 0)} órdenes</span>
+        </div>
+      </div>
+      <button class="btn" data-open="${esc(account.id)}">Abrir</button>
+    </div>`;
+  }).join("")}</div>`;
+}
+
+function binanceView() {
+  const ip = state.egress && state.egress.ip ? state.egress.ip : "no configurada";
+  return `
+    <div class="eyebrow">Binance</div>
+    <h1>Cuentas</h1>
+    <p class="muted">La clave necesita lectura y trading. No habilites retiros.</p>
+    <div class="panel" style="margin-top:20px">
+      <div class="panel-head"><h2>IP de egreso</h2><button class="btn" id="copy-ip" ${ip === "no configurada" ? "disabled" : ""}>Copiar</button></div>
+      <div class="ipbox"><code>${esc(ip)}</code><span class="muted small">Restringí la API key a esta IP en Binance.</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Conectar cuenta</h2></div>
+      <form id="connect-form" class="form">
+        <div><label>Nombre</label><input name="name" placeholder="Cuenta principal" required></div>
+        <div><label>Usuario de Binance</label><input name="username" placeholder="opcional"></div>
+        <div><label>Moneda</label><select name="currency"><option>USDT</option><option>USDC</option><option>BTC</option></select></div>
+        <div><label>Exchange</label><select name="exchange"><option>BINANCE</option></select></div>
+        <div class="full"><label>API Key</label><input name="apiKey" autocomplete="off" required></div>
+        <div class="full"><label>API Secret</label><input name="apiSecret" type="password" autocomplete="off" required></div>
+        <div class="full"><button class="primary" type="submit">Conectar</button></div>
+      </form>
+      <div class="note">Las claves se guardan cifradas en el servidor. No se muestran de nuevo.</div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Tus cuentas</h2><span class="muted small">${esc(state.accounts.length)}</span></div>
+      ${accountsList()}
+    </div>`;
+}
+
+function accountDetailView() {
+  const account = accountById(state.selected);
+  if (!account) return `<div class="empty">Cuenta no encontrada. <button class="link" data-nav="binance">Volver</button></div>`;
+  const permissions = account.keyPermissions || {};
+  return `
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div class="eyebrow">Binance</div>
+        <h1>${esc(account.name)}</h1>
+        <p class="muted">${esc(account.exchange)} · ${esc(account.username || "sin usuario")} · ${esc(account.currency)}</p>
+      </div>
+      <div class="actions">
+        <button class="btn" data-poll="${esc(account.id)}">Actualizar ahora</button>
+        <button class="btn" data-refresh="${esc(account.id)}">Refrescar permisos</button>
+        <button class="danger" data-deactivate="${esc(account.id)}">Desactivar</button>
+      </div>
+    </div>
+    <div class="grid stats" style="margin-top:20px">
+      <div class="card"><div class="stat-label">IP restringida</div><div class="stat-value">${permissions.ipRestricted ? "Sí" : "No"}</div></div>
+      <div class="card"><div class="stat-label">Trading</div><div class="stat-value">${permissions.canTrade ? "Sí" : "No"}</div></div>
+      <div class="card"><div class="stat-label">Retiros</div><div class="stat-value">${permissions.canWithdraw ? "Sí" : "No"}</div></div>
+      <div class="card"><div class="stat-label">Órdenes</div><div class="stat-value">${esc(account.orderCount || 0)}</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Estado</h2><span class="muted small">último poll: ${esc(when(account.lastPolledAt))}</span></div>
+      <div class="row">
+        <span class="chip ${account.isActive ? "ok" : "bad"}">${account.isActive ? "Activa" : "Inactiva"}</span>
+        <span class="chip">Permisos: ${esc(when(permissions.checkedAt))}</span>
+        ${account.lastError ? `<span class="chip bad">${esc(account.lastError)}</span>` : ""}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Órdenes</h2><span class="muted small">${esc(state.orders.length)}</span></div>
+      ${ordersTable()}
+    </div>
+    ${payPanel()}`;
+}
+
+function ordersView() {
+  if (!state.accounts.length) {
+    return `<div class="eyebrow">Órdenes</div><h1>Órdenes</h1><div class="empty">Conectá una cuenta de Binance para ver órdenes. <button class="link" data-nav="binance">Ir a Binance</button></div>`;
+  }
+  const selected = state.selected || state.accounts[0].id;
+  if (!state.selected) state.selected = selected;
+  return `
+    <div class="eyebrow">Órdenes</div>
+    <h1>Órdenes P2P</h1>
+    <div class="panel" style="margin-top:20px">
+      <div class="panel-head">
+        <h2>Cuenta</h2>
+        <select id="orders-account" style="max-width:320px">
+          ${state.accounts.map((account) => `<option value="${esc(account.id)}" ${account.id === selected ? "selected" : ""}>${esc(account.name)}</option>`).join("")}
+        </select>
+      </div>
+      ${ordersTable()}
+    </div>
+    ${payPanel()}`;
+}
+
+function paymentBadge(order) {
+  const status = order.paymentStatus;
+  if (!status) return `<span class="badge muted">—</span>`;
+  const cls = status === "paid" ? "ok" : status === "failed" || status === "error" ? "bad" : "warn";
+  const label = ({ paid: "pagada", paying: "pagando", failed: "falló", error: "error", needs_details: "faltan datos" })[status] || status;
+  return `<span class="badge ${cls}" title="${esc(order.paymentError || "")}">${esc(label)}</span>`;
+}
+
+function payButton(order) {
+  if (order.paymentStatus) return "";
+  if (String(order.tradeType || "").toUpperCase() !== "BUY") return "";
+  const status = String(order.status || "").toUpperCase();
+  if (!["TRADING", "PENDING"].includes(status)) return "";
+  return `<button class="btn" data-pay="${esc(order.orderNumber)}">Pagar</button>`;
+}
+
+function ordersTable() {
+  if (!state.orders.length) return `<div class="empty">Sin órdenes todavía. El poller las trae en cuanto Binance las devuelva.</div>`;
+  return `<div style="overflow:auto"><table>
+    <thead><tr><th>Fecha</th><th>Tipo</th><th>Estado</th><th>Monto</th><th>Precio</th><th>Método</th><th>Contraparte</th><th>Pago</th><th></th></tr></thead>
+    <tbody>${state.orders.map((order) => `<tr>
+      <td>${esc(when(order.createdAt))}</td>
+      <td>${esc(order.tradeType || "—")}</td>
+      <td>${badge(order.status)}</td>
+      <td>${esc(money(order.amount))} ${esc(order.asset || "")}</td>
+      <td>${esc(money(order.price))}</td>
+      <td>${esc(order.payMethod || "—")}</td>
+      <td>${esc(order.counterpart || "—")}</td>
+      <td>${paymentBadge(order)}</td>
+      <td class="small">${esc(order.orderNumber)} ${payButton(order)}</td>
+    </tr>`).join("")}</tbody>
+  </table></div>`;
+}
+
+function methodKey(value) {
+  return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+}
+
+function integrationForOrder(order) {
+  return state.integrations.find((item) =>
+    item.binanceAccountId === order.accountId &&
+    item.isActive &&
+    methodKey(item.payMethod) === methodKey(order.payMethod)
+  ) || state.integrations.find((item) =>
+    item.isActive && methodKey(item.payMethod) === methodKey(order.payMethod)
+  ) || null;
+}
+
+function integrationsTable() {
+  if (!state.integrations.length) {
+    return `<div class="empty">Sin integraciones. Vinculá un método de pago de Binance con una cuenta bancaria.</div>`;
+  }
+  return `<div style="overflow:auto"><table>
+    <thead><tr><th>Método</th><th>Cuenta Binance</th><th>Banco</th><th>Riel</th><th>Moneda</th><th>Auto</th><th>Estado</th><th></th></tr></thead>
+    <tbody>${state.integrations.map((item) => `<tr>
+      <td>${esc(item.payMethod)}</td>
+      <td>${esc(item.binanceAccountName)}</td>
+      <td>${esc(item.bankLabel)}<div class="small muted">${esc(item.accountRef)}</div></td>
+      <td class="small">${esc(item.rail)}</td>
+      <td>${esc(item.currency)}</td>
+      <td><button class="btn" data-toggle-pay="${esc(item.id)}" data-value="${item.autoPay ? "0" : "1"}">${item.autoPay ? "Sí" : "No"}</button></td>
+      <td><button class="btn" data-toggle-active="${esc(item.id)}" data-value="${item.isActive ? "0" : "1"}">${item.isActive ? "Activa" : "Inactiva"}</button></td>
+      <td class="actions">
+        <button class="danger" data-integration-delete="${esc(item.id)}">Quitar</button>
+      </td>
+    </tr>
+    <tr><td colspan="8">
+      <details>
+        <summary class="small">Límites · hoy ${esc(money(item.todayPaid || 0))} · semana ${esc(money(item.weekPaid || 0))} ${esc(item.currency)}</summary>
+        <form class="form" data-limits-form="${esc(item.id)}" style="margin-top:10px">
+          <div><label>Diario</label><input name="dailyLimit" value="${esc(item.limits.daily || "")}" inputmode="decimal" placeholder="sin límite"></div>
+          <div><label>Semanal</label><input name="weeklyLimit" value="${esc(item.limits.weekly || "")}" inputmode="decimal" placeholder="sin límite"></div>
+          <div><label>Por orden</label><input name="perOrderLimit" value="${esc(item.limits.perOrder || "")}" inputmode="decimal" placeholder="sin límite"></div>
+          <div style="display:flex;align-items:flex-end"><button class="btn" type="submit">Guardar</button></div>
+        </form>
+        <div class="small muted" style="margin-top:8px">Campos del riel: ${esc((item.fields || []).map((field) => field.key).join(", ") || "ninguno")}</div>
+      </details>
+    </td></tr>`).join("")}</tbody>
+  </table></div>`;
+}
+
+function p2pCreateForm() {
+  if (!state.accounts.length) {
+    return `<div class="empty">Primero conectá una cuenta de Binance. <button class="link" data-nav="binance">Ir a Binance</button></div>`;
+  }
+  if (!state.bankAccounts.length) {
+    return `<div class="empty">Todavía no hay cuentas bancarias. El agente las registra al vincular un dispositivo.</div>`;
+  }
+  const bankOptions = state.bankAccounts.map((account) =>
+    `<option value="${esc(account.accountRef)}">${esc(account.bankLabel)} · ${esc(account.providerCode)} · ${esc(account.accountRef)}</option>`
+  ).join("");
+  const rails = state.bankAccounts[0] ? state.bankAccounts[0].rails || [] : [];
+  return `<form id="integration-form" class="form">
+    <div><label>Cuenta Binance</label><select name="binanceAccountId">${state.accounts.map((account) => `<option value="${esc(account.id)}">${esc(account.name)}</option>`).join("")}</select></div>
+    <div><label>Cuenta bancaria</label><select name="accountRef" id="integration-account">${bankOptions}</select></div>
+    <div><label>Riel</label><select name="rail" id="integration-rail">${rails.map((rail) => `<option value="${esc(rail)}">${esc(rail)}</option>`).join("")}</select></div>
+    <div><label>Método de pago (Binance)</label><input name="payMethod" placeholder="Pago móvil" required></div>
+    <div><label>Límite diario</label><input name="dailyLimit" inputmode="decimal" placeholder="sin límite"></div>
+    <div><label>Límite semanal</label><input name="weeklyLimit" inputmode="decimal" placeholder="sin límite"></div>
+    <div><label>Límite por orden</label><input name="perOrderLimit" inputmode="decimal" placeholder="sin límite"></div>
+    <div><label>Auto pago</label><select name="autoPay"><option value="0">No</option><option value="1">Sí</option></select></div>
+    <div class="full"><button class="primary" type="submit">Vincular</button></div>
+  </form>`;
+}
+
+function pausesPanel() {
+  const options = state.integrations.map((item) =>
+    `<option value="${esc(item.id)}">${esc(item.payMethod)} · ${esc(item.bankLabel)}</option>`
+  ).join("");
+  const rows = state.pauses.map((pause) => `<tr>
+    <td>${esc(pause.integrationId || "todas")}</td>
+    <td>${esc(pause.reason || "—")}</td>
+    <td>${esc(pause.until ? when(pause.until) : "sin fin")}</td>
+    <td>${pause.active ? `<span class="badge warn">activa</span>` : `<span class="badge muted">vencida</span>`}</td>
+    <td><button class="btn" data-resume="${esc(pause.id)}">Levantar</button></td>
+  </tr>`).join("");
+  return `
+    <form id="pause-form" class="form">
+      <div><label>Integración</label><select name="integrationId"><option value="">Todas</option>${options}</select></div>
+      <div><label>Motivo</label><input name="reason" placeholder="mantenimiento"></div>
+      <div><label>Hasta</label><input name="until" type="datetime-local"></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn" type="submit">Pausar</button></div>
+    </form>
+    ${rows ? `<div style="overflow:auto;margin-top:14px"><table>
+      <thead><tr><th>Integración</th><th>Motivo</th><th>Hasta</th><th>Estado</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>` : `<div class="small muted" style="margin-top:10px">Sin pausas.</div>`}`;
+}
+
+function holdsTable() {
+  if (!state.holds.length) return `<div class="empty">Sin ejecuciones retenidas.</div>`;
+  return `<div style="overflow:auto"><table>
+    <thead><tr><th>Orden</th><th>Cuenta</th><th>Monto</th><th>Motivo</th><th>Hasta</th></tr></thead>
+    <tbody>${state.holds.map((hold) => `<tr>
+      <td class="small">${esc(hold.reference || hold.orderId)}</td>
+      <td class="small">${esc(hold.accountRef)}</td>
+      <td>${esc(money(hold.amount))} ${esc(hold.currency)}</td>
+      <td>${esc(hold.heldReason || "—")}</td>
+      <td>${esc(hold.heldUntil ? when(hold.heldUntil) : "—")}</td>
+    </tr>`).join("")}</tbody>
+  </table></div>`;
+}
+
+function payPanel() {
+  const pending = state.payOrder;
+  if (!pending) return "";
+  const order = state.orders.find((item) => item.orderNumber === pending.orderNumber) || {};
+  const candidates = state.integrations.filter((item) =>
+    item.isActive && (!order.accountId || item.binanceAccountId === order.accountId)
+  );
+  if (!candidates.length) {
+    return `<div class="panel"><div class="panel-head"><h2>Pagar orden</h2><button class="btn" data-pay-cancel="1">Cerrar</button></div>
+      <div class="empty">No hay integraciones activas. <button class="link" data-nav="pagos">Configurar</button></div></div>`;
+  }
+  const integration = candidates.find((item) => item.id === pending.integrationId) || candidates[0];
+  const fields = (integration.fields || []).map((field) => `<div>
+    <label>${esc(field.label)}${field.required ? " *" : ""}</label>
+    <input name="${esc(field.key)}" ${field.required ? "required" : ""} autocomplete="off">
+  </div>`).join("");
+  return `<div class="panel">
+    <div class="panel-head"><h2>Pagar orden ${esc(pending.orderNumber)}</h2><button class="btn" data-pay-cancel="1">Cerrar</button></div>
+    <div class="kpis" style="margin-bottom:14px">
+      <div class="kpi"><span>Monto</span><strong>${esc(money(order.totalPrice || order.amount))} ${esc(order.fiat || "")}</strong></div>
+      <div class="kpi"><span>Método</span><strong>${esc(order.payMethod || "—")}</strong></div>
+      <div class="kpi"><span>Contraparte</span><strong>${esc(order.counterpart || "—")}</strong></div>
+    </div>
+    <form id="pay-form" class="form">
+      <div class="full"><label>Integración</label>
+        <select name="integrationId" id="pay-integration">
+          ${candidates.map((item) => `<option value="${esc(item.id)}" ${item.id === integration.id ? "selected" : ""}>${esc(item.payMethod)} · ${esc(item.bankLabel)} · ${esc(item.rail)}</option>`).join("")}
+        </select>
+      </div>
+      ${fields || `<div class="full small muted">Este riel no pide campos extra.</div>`}
+      <div class="full"><button class="primary" type="submit">Iniciar pago</button></div>
+    </form>
+  </div>`;
+}
+
+function p2pView() {
+  const stats = state.p2pStats || { paid: 0, paying: 0, failed: 0, needsDetails: 0, pending: 0, volume: 0 };
+  return `
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div class="eyebrow">Pagos</div>
+        <h1>Pagos automáticos</h1>
+        <p class="muted">Orden Binance pagada → método → cuenta/riel → agente → comprobante.</p>
+      </div>
+      <button class="btn" id="p2p-refresh">Actualizar</button>
+    </div>
+    <div class="grid stats" style="margin-top:20px">
+      <div class="card"><div class="stat-label">Pagadas hoy</div><div class="stat-value">${esc(stats.paid)}</div></div>
+      <div class="card"><div class="stat-label">Pagando</div><div class="stat-value">${esc(stats.paying)}</div></div>
+      <div class="card"><div class="stat-label">Fallidas</div><div class="stat-value">${esc(stats.failed)}</div></div>
+      <div class="card"><div class="stat-label">Volumen hoy</div><div class="stat-value">${esc(money(stats.volume))}</div></div>
+    </div>
+    ${payPanel()}
+    <div class="panel">
+      <div class="panel-head"><h2>Integraciones</h2><span class="muted small">${esc(state.integrations.length)}</span></div>
+      ${integrationsTable()}
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Vincular método</h2></div>
+      ${p2pCreateForm()}
+      <div class="note">El método debe coincidir con el nombre que Binance devuelve en la orden (ej. "Pago móvil").</div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Pausas</h2></div>
+      ${pausesPanel()}
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Acciones de orden</h2><span class="muted small">${esc(state.orderActions.length)}</span></div>
+      ${orderActionsTable()}
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Retenidos</h2><span class="muted small">${esc(state.holds.length)}</span></div>
+      ${holdsTable()}
+    </div>`;
+}
+
+function orderActionsTable() {
+  if (!state.orderActions.length) {
+    return `<div class="empty">Sin acciones pendientes. Marcar pagada, liberar o cancelar desde Chats.</div>`;
+  }
+  return `<table>
+    <thead><tr><th>Orden</th><th>Acción</th><th>Estado</th><th>Intentos</th><th>Error</th><th></th></tr></thead>
+    <tbody>${state.orderActions.map((item) => `<tr>
+      <td class="mono">${esc(item.orderNumber)}</td>
+      <td>${esc(item.action)}</td>
+      <td>${badge(item.status)}</td>
+      <td>${esc(item.attempts)}</td>
+      <td class="muted small">${esc(item.lastError || "—")}</td>
+      <td class="row" style="gap:6px">
+        <button class="btn" data-action-retry="${esc(item.id)}">Reintentar</button>
+        <button class="btn" data-action-complete="${esc(item.id)}">Completar</button>
+      </td>
+    </tr>`).join("")}</tbody>
+  </table>`;
+}
+
+async function loadP2p() {
+  const [integrations, stats, pauses, holds, actions] = await Promise.all([
+    api("/api/v1/bank-integrations"),
+    api("/api/v1/bank-integrations/today-stats"),
+    api("/api/v1/bank-integrations/pauses"),
+    api("/api/v1/bank-integrations/queue-holds"),
+    api("/api/v1/order-actions"),
+  ]);
+  state.integrations = (integrations && integrations.data) || [];
+  state.bankAccounts = (integrations && integrations.accounts) || [];
+  state.p2pStats = (stats && stats.data) || null;
+  state.pauses = (pauses && pauses.data) || [];
+  state.holds = (holds && holds.data) || [];
+  state.orderActions = (actions && actions.data) || [];
+  for (const item of state.integrations) {
+    try {
+      const limits = await api("/api/v1/bank-integrations/limits/" + encodeURIComponent(item.id));
+      const data = limits && limits.data;
+      if (data) {
+        item.todayPaid = data.todayPaid;
+        item.weekPaid = data.weekPaid;
+      }
+    } catch {
+      /* límites opcionales */
+    }
+  }
+}
+
+async function refreshP2p() {
+  state.error = "";
+  state.notice = "";
+  try {
+    await loadP2p();
+    state.notice = "Pagos actualizados.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function openPay(orderNumber) {
+  state.error = "";
+  state.notice = "";
+  const order = state.orders.find((item) => item.orderNumber === orderNumber);
+  try {
+    if (!state.integrations.length) await loadP2p();
+    if (!state.orders.length) {
+      const accountId = state.selected || (state.accounts[0] && state.accounts[0].id);
+      if (accountId) await loadOrders(accountId);
+    }
+    const match = order ? integrationForOrder(order) : null;
+    state.payOrder = { orderNumber, integrationId: match ? match.id : "" };
+    if (state.view !== "account") state.view = "orders";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function submitPay(event) {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  const pending = state.payOrder;
+  if (!pending) return;
+  const destination = {};
+  for (const [key, value] of form.entries()) {
+    if (key === "integrationId") continue;
+    if (typeof value === "string" && value.trim()) destination[key] = value.trim();
+  }
+  state.error = "";
+  state.notice = "";
+  try {
+    const response = await api("/api/v1/binance-orders/" + encodeURIComponent(pending.orderNumber) + "/pay", {
+      method: "POST",
+      body: { integrationId: form.get("integrationId"), destination },
+    });
+    state.payOrder = null;
+    await loadOrders(state.selected || (state.accounts[0] && state.accounts[0].id));
+    await loadP2p();
+    state.notice = "Pago iniciado: " + ((response.data && response.data.executionId) || "");
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function submitIntegration(event) {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/bank-integrations", {
+      method: "POST",
+      body: {
+        binanceAccountId: form.get("binanceAccountId"),
+        accountRef: form.get("accountRef"),
+        rail: form.get("rail"),
+        payMethod: form.get("payMethod"),
+        autoPay: form.get("autoPay") === "1",
+        dailyLimit: form.get("dailyLimit"),
+        weeklyLimit: form.get("weeklyLimit"),
+        perOrderLimit: form.get("perOrderLimit"),
+      },
+    });
+    await loadP2p();
+    state.notice = "Integración creada.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function toggleIntegration(id, field, value) {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/bank-integrations/" + encodeURIComponent(id), {
+      method: "PATCH",
+      body: { [field]: value === "1" },
+    });
+    await loadP2p();
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function deleteIntegration(id) {
+  if (!window.confirm("¿Quitar esta integración? Las órdenes dejan de pagarse solas.")) return;
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/bank-integrations/" + encodeURIComponent(id), { method: "DELETE" });
+    await loadP2p();
+    state.notice = "Integración eliminada.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function submitLimits(event, id) {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/bank-integrations/limits/" + encodeURIComponent(id), {
+      method: "PUT",
+      body: {
+        dailyLimit: form.get("dailyLimit"),
+        weeklyLimit: form.get("weeklyLimit"),
+        perOrderLimit: form.get("perOrderLimit"),
+      },
+    });
+    await loadP2p();
+    state.notice = "Límites guardados.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function submitPause(event) {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/bank-integrations/pauses", {
+      method: "POST",
+      body: {
+        integrationId: form.get("integrationId") || null,
+        reason: form.get("reason"),
+        until: form.get("until") ? new Date(String(form.get("until"))).toISOString() : null,
+      },
+    });
+    await loadP2p();
+    state.notice = "Pagos pausados.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function resumePause(id) {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/bank-integrations/pauses/" + encodeURIComponent(id), { method: "DELETE" });
+    await loadP2p();
+    state.notice = "Pausa levantada.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function retryOrderAction(id) {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/order-actions/" + encodeURIComponent(id) + "/retry", { method: "POST", body: {} });
+    await loadP2p();
+    state.notice = "Acción reencolada.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function completeOrderAction(id) {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/order-actions/" + encodeURIComponent(id) + "/complete", { method: "POST", body: {} });
+    await loadP2p();
+    state.notice = "Acción aplicada.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+function adsView() {
+  if (!state.accounts.length) {
+    return `<div class="eyebrow">Anuncios</div><h1>Anuncios</h1>
+      <div class="empty">Conectá una cuenta de Binance para operar anuncios.
+      <button class="link" data-nav="binance">Ir a Binance</button></div>`;
+  }
+  const accountId = state.adsAccount || state.accounts[0].id;
+  const active = state.ads.filter((ad) => ad.status === "active").length;
+  const paused = state.ads.filter((ad) => ad.status === "paused").length;
+  const auto = state.ads.filter((ad) => ad.autoPrice).length;
+  return `
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div class="eyebrow">Anuncios</div>
+        <h1>Anuncios P2P</h1>
+        <p class="muted">Precios, pausas y mensajes automáticos por cuenta.</p>
+      </div>
+      <div class="actions">
+        <select id="ads-account" style="max-width:240px">
+          ${state.accounts.map((account) => `<option value="${esc(account.id)}" ${account.id === accountId ? "selected" : ""}>${esc(account.name)}</option>`).join("")}
+        </select>
+        <button class="btn" id="ads-refresh">Actualizar</button>
+        <button class="primary" id="ads-sync">Sincronizar</button>
+      </div>
+    </div>
+    <div class="grid stats" style="margin-top:20px">
+      <div class="card"><div class="stat-label">Anuncios</div><div class="stat-value">${esc(state.ads.length)}</div></div>
+      <div class="card"><div class="stat-label">Activos</div><div class="stat-value">${esc(active)}</div></div>
+      <div class="card"><div class="stat-label">Pausados</div><div class="stat-value">${esc(paused)}</div></div>
+      <div class="card"><div class="stat-label">Auto precio</div><div class="stat-value">${esc(auto)}</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Anuncios</h2><span class="muted small">${esc(state.ads.length)}</span></div>
+      ${adsTable()}
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Crear anuncio</h2><span class="muted small">Se publica en Binance cuando Agent SAPI está activo.</span></div>
+      <form id="ad-form" class="form">
+        <div><label>Tipo</label><select name="tradeType"><option value="SELL">Venta</option><option value="BUY">Compra</option></select></div>
+        <div><label>Par</label><div class="row" style="gap:8px"><input name="asset" value="USDT" placeholder="USDT"><input name="fiat" value="VES" placeholder="VES"></div></div>
+        <div><label>Precio</label><input name="price" inputmode="decimal" placeholder="0.00" required></div>
+        <div><label>Monto total (USDT)</label><input name="totalAmount" inputmode="decimal" placeholder="0.00" required></div>
+        <div><label>Métodos de pago</label><input name="payMethods" placeholder="BDV, Banesco"></div>
+        <div><label>Mínimo</label><input name="minAmount" inputmode="decimal" placeholder="0"></div>
+        <div><label>Máximo</label><input name="maxAmount" inputmode="decimal" placeholder="0"></div>
+        <div><label>Margen % (auto)</label><input name="marginPct" inputmode="decimal" placeholder="0"></div>
+        <div><label>Piso / techo</label><div class="row" style="gap:8px"><input name="priceFloor" inputmode="decimal" placeholder="piso"><input name="priceCeiling" inputmode="decimal" placeholder="techo"></div></div>
+        <div class="full"><label><input type="checkbox" name="autoPrice" style="width:auto"> Reprecio automático con la referencia</label></div>
+        <div class="full"><label><input type="checkbox" name="publishNow" style="width:auto" checked> Publicar ahora en Binance</label></div>
+        <div class="full"><button class="primary" type="submit">Crear anuncio</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Referencias de precio</h2>
+        <div class="actions">
+          <button class="btn" id="price-refresh">Recalcular desde órdenes</button>
+        </div>
+      </div>
+      ${priceRefsTable()}
+      <form id="price-ref-form" class="form" style="margin-top:14px">
+        <div><label>Activo</label><input name="asset" value="USDT" placeholder="USDT"></div>
+        <div><label>Fiat</label><input name="fiat" value="VES" placeholder="VES"></div>
+        <div><label>Precio</label><input name="price" inputmode="decimal" placeholder="0.00" required></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn" type="submit">Guardar referencia</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Acciones de anuncios</h2><span class="muted small">${esc(state.adActions.length)}</span></div>
+      ${adActionsTable()}
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Mensajes automáticos</h2><span class="muted small">Variables: {orderNumber} {counterparty} {cryptoAmount} {asset} {fiatAmount} {fiat} {price}</span></div>
+      ${templatesList()}
+    </div>`;
+}
+
+function adsTable() {
+  if (!state.ads.length) {
+    return `<div class="empty">Sin anuncios. Sincronizá con la cuenta o creá uno local.</div>`;
+  }
+  return `<div style="overflow:auto"><table>
+    <thead><tr><th>Par</th><th>Precio</th><th>Rango</th><th>Estado</th><th>Auto</th><th></th></tr></thead>
+    <tbody>${state.ads.map((ad) => `<tr>
+      <td><strong>${esc(ad.tradeType)}</strong> <span class="mono">${esc(ad.asset)}/${esc(ad.fiat)}</span><div class="muted small">${esc(ad.advNo || ad.id)}</div></td>
+      <td><div class="row" style="gap:6px;flex-wrap:nowrap"><input data-ad-price-input="${esc(ad.id)}" value="${esc(ad.price)}" style="max-width:110px"><button class="btn" data-ad-price="${esc(ad.id)}">Guardar</button></div></td>
+      <td class="small">${esc(ad.minAmount || "—")} — ${esc(ad.maxAmount || "—")}</td>
+      <td>${badge(ad.status)}</td>
+      <td class="small">${ad.autoPrice ? `${esc(ad.marginPct || 0)}%` : "no"}</td>
+      <td class="actions">
+        ${!ad.advNo
+          ? `<button class="btn" data-ad-publish="${esc(ad.id)}">Publicar</button>`
+          : ad.status === "paused"
+            ? `<button class="btn" data-ad-resume="${esc(ad.id)}">Activar</button>`
+            : `<button class="btn" data-ad-pause="${esc(ad.id)}">Pausar</button>`}
+      </td>
+    </tr>`).join("")}</tbody>
+  </table></div>`;
+}
+
+function priceRefsTable() {
+  if (!state.priceRefs.length) {
+    return `<div class="empty">Sin referencias. Recalculá desde órdenes o cargá una manual.</div>`;
+  }
+  return `<table>
+    <thead><tr><th>Par</th><th>Precio</th><th>Origen</th><th>Actualizado</th></tr></thead>
+    <tbody>${state.priceRefs.map((ref) => `<tr>
+      <td>${esc(ref.asset)}/${esc(ref.fiat)}</td>
+      <td class="mono">${esc(ref.price)}</td>
+      <td>${esc(ref.source)}</td>
+      <td class="muted small">${esc(when(ref.updatedAt))}</td>
+    </tr>`).join("")}</tbody>
+  </table>`;
+}
+
+function adActionsTable() {
+  if (!state.adActions.length) {
+    return `<div class="empty">Sin acciones de anuncios.</div>`;
+  }
+  return `<div style="overflow:auto"><table>
+    <thead><tr><th>Acción</th><th>Anuncio</th><th>Estado</th><th>Intentos</th><th>Error</th><th></th></tr></thead>
+    <tbody>${state.adActions.map((item) => `<tr>
+      <td>${esc(item.action)}</td>
+      <td class="mono small">${esc(item.adId)}</td>
+      <td>${badge(item.status)}</td>
+      <td>${esc(item.attempts)}</td>
+      <td class="muted small">${esc(item.lastError || "—")}</td>
+      <td class="actions">
+        <button class="btn" data-ad-action-retry="${esc(item.id)}">Reintentar</button>
+        <button class="btn" data-ad-action-complete="${esc(item.id)}">Completar</button>
+      </td>
+    </tr>`).join("")}</tbody>
+  </table></div>`;
+}
+
+function templatesList() {
+  if (!state.templates.length) {
+    return `<div class="empty">Sin eventos de mensajes.</div>`;
+  }
+  return state.templates.map((template) => `<form class="template" data-template-form="${esc(template.event)}" style="border-top:1px solid #16213a;padding:12px 0">
+    <div class="row" style="justify-content:space-between">
+      <div><strong>${esc(template.event)}</strong><div class="muted small">${esc(template.description)}</div></div>
+      <label style="margin:0"><input type="checkbox" name="enabled" style="width:auto" ${template.enabled ? "checked" : ""}> Activo</label>
+    </div>
+    <textarea name="body" style="margin-top:8px" maxlength="2000">${esc(template.body || template.defaultBody)}</textarea>
+    <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn" type="submit">Guardar</button></div>
+  </form>`).join("");
+}
+
+function metricsView() {
+  const analytics = state.analytics;
+  if (!analytics) {
+    return `<div class="eyebrow">Métricas</div><h1>Métricas</h1>
+      <div class="empty">Sin datos todavía. <button class="link" id="metrics-refresh">Actualizar</button></div>`;
+  }
+  const summary = analytics.summary || {};
+  const clients = analytics.clients || {};
+  const pairs = (analytics.pricing && analytics.pricing.averagePriceByPair) || [];
+  const statuses = (analytics.charts && analytics.charts.statusDistribution) || [];
+  const topClients = clients.topClients || [];
+  return `
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div class="eyebrow">Métricas</div>
+        <h1>Métricas</h1>
+        <p class="muted">Últimos ${esc((analytics.metadata && analytics.metadata.queryParams && analytics.metadata.queryParams.days) || 30)} días.</p>
+      </div>
+      <button class="btn" id="metrics-refresh">Actualizar</button>
+    </div>
+    <div class="grid stats" style="margin-top:20px">
+      <div class="card"><div class="stat-label">Órdenes</div><div class="stat-value">${esc(summary.totalOrders || 0)}</div></div>
+      <div class="card"><div class="stat-label">Completadas</div><div class="stat-value">${esc(summary.completedOrders || 0)}</div></div>
+      <div class="card"><div class="stat-label">Volumen fiat</div><div class="stat-value">${esc(money(summary.totalVolumeFiat || 0))}</div></div>
+      <div class="card"><div class="stat-label">Volumen activo</div><div class="stat-value">${esc(money(summary.totalVolumeAsset || 0))}</div></div>
+      <div class="card"><div class="stat-label">Conversión</div><div class="stat-value">${esc(Math.round((summary.conversionRate || 0) * 1000) / 10)}%</div></div>
+      <div class="card"><div class="stat-label">Spread</div><div class="stat-value">${esc(money((summary.revenue && summary.revenue.netRevenue) || 0))}</div></div>
+      <div class="card"><div class="stat-label">Clientes</div><div class="stat-value">${esc(clients.totalClients || 0)}</div></div>
+      <div class="card"><div class="stat-label">Tiempo medio</div><div class="stat-value">${esc(Math.round(summary.averageProcessingTime || 0))} min</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Pares</h2></div>
+      ${pairs.length ? `<table>
+        <thead><tr><th>Par</th><th>Precio medio</th><th>Volumen</th></tr></thead>
+        <tbody>${pairs.map((pair) => `<tr>
+          <td>${esc(pair.pair)}</td><td class="mono">${esc(pair.averagePrice)}</td><td>${esc(money(pair.volumeAsset))}</td>
+        </tr>`).join("")}</tbody>
+      </table>` : `<div class="empty">Sin operaciones completadas.</div>`}
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Estado de órdenes</h2></div>
+      ${statuses.map((item) => `<div class="row" style="justify-content:space-between;border-bottom:1px solid #16213a;padding:8px 0">
+        <span>${esc(item.status)}</span><span>${esc(item.count)} · ${esc(Math.round((item.percentage || 0) * 1000) / 10)}%</span>
+      </div>`).join("")}
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Top clientes</h2></div>
+      ${topClients.length ? `<div style="overflow:auto"><table>
+        <thead><tr><th>Contraparte</th><th>Órdenes</th><th>Completadas</th><th>Volumen fiat</th><th>Última</th></tr></thead>
+        <tbody>${topClients.map((client) => `<tr>
+          <td>${esc(client.counterpart)}</td><td>${esc(client.orders)}</td><td>${esc(client.completed)}</td>
+          <td>${esc(money(client.volumeFiat))}</td><td class="muted small">${esc(when(client.lastOrderAt))}</td>
+        </tr>`).join("")}</tbody>
+      </table></div>` : `<div class="empty">Sin clientes en el período.</div>`}
+    </div>`;
+}
+
+async function loadAds(accountId) {
+  const id = accountId || state.adsAccount || (state.accounts[0] && state.accounts[0].id) || null;
+  state.adsAccount = id;
+  if (!id) {
+    state.ads = [];
+    state.adActions = [];
+    state.templates = [];
+    state.priceRefs = [];
+    return;
+  }
+  const [ads, actions, templates, refs] = await Promise.all([
+    api("/api/v1/ads?accountId=" + encodeURIComponent(id)),
+    api("/api/v1/ad-actions"),
+    api("/api/v1/message-templates/accounts/" + encodeURIComponent(id)),
+    api("/api/v1/price-refs"),
+  ]);
+  state.ads = (ads && ads.data) || [];
+  state.adActions = (actions && actions.data) || [];
+  state.templates = (templates && templates.events) || [];
+  state.priceRefs = (refs && refs.data) || [];
+}
+
+async function loadMetrics() {
+  const [analytics, clients] = await Promise.all([
+    api("/api/v1/dashboard/analytics?days=30&includeCharts=true&includeDetails=false&includePreviousPeriod=true"),
+    api("/api/v1/clients?days=90"),
+  ]);
+  state.analytics = (analytics && analytics.data) || null;
+  state.clients = (clients && clients.data) || [];
+}
+
+async function syncAds() {
+  state.error = "";
+  state.notice = "";
+  try {
+    if (!state.adsAccount) throw new Error("elegí una cuenta");
+    const response = await api(
+      "/api/v1/binance-accounts/" + encodeURIComponent(state.adsAccount) + "/ads/list",
+      { method: "POST", body: { page: 1, rows: 100 } },
+    );
+    await loadAds(state.adsAccount);
+    const data = (response && response.data) || {};
+    state.notice = data.syncError
+      ? "Sin puente: se muestra la copia local. " + data.syncError
+      : `Anuncios sincronizados: ${data.total ?? state.ads.length}.`;
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function submitAd(event) {
+  event.preventDefault();
+  state.error = "";
+  state.notice = "";
+  const form = new FormData(event.target);
+  try {
+    await api("/api/v1/ads", {
+      method: "POST",
+      body: {
+        accountId: state.adsAccount,
+        tradeType: form.get("tradeType"),
+        asset: form.get("asset"),
+        fiat: form.get("fiat"),
+        price: form.get("price"),
+        totalAmount: form.get("totalAmount"),
+        minAmount: form.get("minAmount"),
+        maxAmount: form.get("maxAmount"),
+        payMethods: String(form.get("payMethods") || "").split(",").map((item) => item.trim()).filter(Boolean),
+        autoPrice: form.get("autoPrice") === "on",
+        publishNow: form.get("publishNow") === "on",
+        marginPct: form.get("marginPct"),
+        priceFloor: form.get("priceFloor"),
+        priceCeiling: form.get("priceCeiling"),
+      },
+    });
+    await loadAds(state.adsAccount);
+    state.notice = form.get("publishNow") === "on" ? "Anuncio creado y en cola de publicación." : "Anuncio creado como borrador.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function saveAdPrice(id) {
+  state.error = "";
+  state.notice = "";
+  const input = document.querySelector(`[data-ad-price-input="${id}"]`);
+  try {
+    await api("/api/v1/ads/" + encodeURIComponent(id) + "/price", {
+      method: "POST",
+      body: { price: input ? input.value : "" },
+    });
+    await loadAds(state.adsAccount);
+    state.notice = "Precio guardado.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function toggleAd(id, action) {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/ads/" + encodeURIComponent(id) + "/" + action, { method: "POST", body: {} });
+    await loadAds(state.adsAccount);
+    state.notice = action === "pause" ? "Anuncio pausado." : "Anuncio activado.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function publishAd(id) {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/ads/" + encodeURIComponent(id) + "/publish", { method: "POST", body: {} });
+    await loadAds(state.adsAccount);
+    state.notice = "Anuncio en cola de publicación.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function saveTemplate(event, form) {
+  event.preventDefault();
+  state.error = "";
+  state.notice = "";
+  const data = new FormData(form);
+  try {
+    await api(
+      "/api/v1/message-templates/accounts/" + encodeURIComponent(state.adsAccount) + "/events/" + encodeURIComponent(form.dataset.templateForm),
+      { method: "PUT", body: { body: data.get("body"), enabled: data.get("enabled") === "on" } },
+    );
+    await loadAds(state.adsAccount);
+    state.notice = "Plantilla guardada.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function savePriceRef(event) {
+  event.preventDefault();
+  state.error = "";
+  state.notice = "";
+  const data = new FormData(event.target);
+  try {
+    await api(
+      "/api/v1/price-refs/" + encodeURIComponent(String(data.get("asset") || "").trim().toUpperCase()) + "/" + encodeURIComponent(String(data.get("fiat") || "").trim().toUpperCase()),
+      { method: "PUT", body: { price: data.get("price") } },
+    );
+    await loadAds(state.adsAccount);
+    state.notice = "Referencia guardada.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function refreshPriceRefs() {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/price-refs/refresh", { method: "POST", body: { days: 7 } });
+    await loadAds(state.adsAccount);
+    state.notice = "Referencias recalculadas desde órdenes completadas.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function adAction(id, action) {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/ad-actions/" + encodeURIComponent(id) + "/" + action, { method: "POST", body: {} });
+    await loadAds(state.adsAccount);
+    state.notice = action === "retry" ? "Acción reencolada." : "Acción aplicada.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+function planStatusLabel(status) {
+  return ({
+    trial: "Prueba",
+    active: "Activo",
+    expired: "Vencido",
+    cancelled: "Cancelado",
+    past_due: "Pago pendiente",
+  })[status] || status || "—";
+}
+
+function planStatusClass(status) {
+  if (status === "active") return "ok";
+  if (status === "trial") return "warn";
+  if (status === "expired" || status === "cancelled") return "bad";
+  return "muted";
+}
+
+function subscriptionView() {
+  const billing = state.subscription;
+  if (!billing) {
+    return `<div class="eyebrow">Suscripción</div><h1>Suscripción</h1>
+      <div class="empty">Cargando suscripción…</div>`;
+  }
+  const subInfo = billing.subscription || {};
+  const plan = billing.plan || {};
+  const credits = billing.credits || {};
+  const ent = billing.entitlements || {};
+  const usage = ent.usage || {};
+  const limits = ent.limits || {};
+  const status = subInfo.status || "trial";
+  const invoices = (billing.invoices || []).map((invoice) => {
+    const cls = invoice.status === "paid" ? "ok" : invoice.status === "failed" ? "bad" : "warn";
+    return `<tr>
+      <td><code>${esc(invoice.reference)}</code></td>
+      <td>${esc(invoice.planCode)}</td>
+      <td>${esc(invoice.amount)} ${esc(invoice.currency)}</td>
+      <td><span class="badge ${cls}">${esc(invoice.status)}</span></td>
+      <td>${when(invoice.createdAt)}</td>
+    </tr>`;
+  }).join("");
+  const ledgerRows = (credits.ledger || []).map((entry) => {
+    const delta = Number(entry.delta_minor || 0);
+    return `<tr>
+      <td>${when(entry.created_at)}</td>
+      <td>${esc(entry.reason)}</td>
+      <td>${delta >= 0 ? "+" : ""}${esc(money(delta / 100))}</td>
+      <td>${esc(entry.actor || "—")}</td>
+    </tr>`;
+  }).join("");
+  const pending = (billing.invoices || []).find((invoice) => invoice.status === "pending");
+  const pendingCheckout = pending && pending.meta ? pending.meta.checkout : null;
+  const pendingBox = pending
+    ? `<div class="panel">
+        <div class="panel-head"><h2>Pago pendiente</h2><span class="badge warn">${esc(pending.reference)}</span></div>
+        <p class="muted small">${esc((pendingCheckout && pendingCheckout.instructions) || "Esperando confirmación del pago.")}</p>
+        <div class="actions">
+          ${pendingCheckout && pendingCheckout.url ? `<a class="btn" href="${esc(pendingCheckout.url)}" target="_blank" rel="noreferrer">Abrir pasarela</a>` : ""}
+          <button class="btn" data-billing-refresh>Ya pagué / actualizar</button>
+        </div>
+      </div>`
+    : "";
+  const plans = (billing.plans || state.plans || []).map((item) => planCard(item, subInfo.planCode)).join("");
+  const canCancel = (status === "trial" || status === "active") && !subInfo.cancelAtPeriodEnd;
+  const canResume = Boolean(subInfo.cancelAtPeriodEnd);
+  return `
+    <div class="eyebrow">Suscripción</div>
+    <h1>Suscripción</h1>
+    <div class="panel" style="margin-top:20px">
+      <div class="panel-head">
+        <h2>${esc(subInfo.planName || plan.name || "Plan")}</h2>
+        <span class="badge ${planStatusClass(status)}">${esc(planStatusLabel(status))}</span>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><span>Estado del pago</span><strong>${esc(subInfo.paymentStatus || "—")}</strong></div>
+        <div class="kpi"><span>Días restantes</span><strong>${esc(subInfo.daysLeft || 0)}</strong></div>
+        <div class="kpi"><span>Créditos</span><strong>${esc(credits.balance || "—")}</strong></div>
+        <div class="kpi"><span>Vence</span><strong>${when(subInfo.endAt)}</strong></div>
+        <div class="kpi"><span>Cuentas Binance</span><strong>${esc(usage.binanceAccounts || 0)}/${esc(limits.binanceAccounts || 0)}</strong></div>
+        <div class="kpi"><span>Anuncios</span><strong>${esc(usage.positioningBots || 0)}/${esc(limits.positioningBots || 0)}</strong></div>
+      </div>
+      <div class="actions" style="margin-top:14px">
+        <button class="btn" data-billing-refresh>Actualizar</button>
+        ${canCancel ? `<button class="btn" data-billing-cancel>Cancelar al vencimiento</button>` : ""}
+        ${canResume ? `<button class="primary" data-billing-resume>Reactivar suscripción</button>` : ""}
+      </div>
+    </div>
+    ${pendingBox}
+    <div class="panel">
+      <div class="panel-head"><h2>Planes</h2><span class="muted small">El cobro se hace por créditos de operación.</span></div>
+      <div class="plans">${plans || `<div class="empty">No hay planes disponibles.</div>`}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Facturas</h2><span class="muted small">${esc((billing.invoices || []).length)} movimientos</span></div>
+      ${invoices
+        ? `<div style="overflow:auto"><table>
+            <thead><tr><th>Referencia</th><th>Plan</th><th>Monto</th><th>Estado</th><th>Creada</th></tr></thead>
+            <tbody>${invoices}</tbody>
+          </table></div>`
+        : `<div class="empty">Todavía no hay facturas.</div>`}
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Movimientos de créditos</h2><span class="muted small">Saldo ${esc(credits.balance || "—")}</span></div>
+      ${ledgerRows
+        ? `<div style="overflow:auto"><table>
+            <thead><tr><th>Fecha</th><th>Motivo</th><th>Monto</th><th>Actor</th></tr></thead>
+            <tbody>${ledgerRows}</tbody>
+          </table></div>`
+        : `<div class="empty">Sin movimientos.</div>`}
+    </div>`;
+}
+
+function planCard(plan, currentCode) {
+  const limits = plan.limits || {};
+  const current = plan.code === currentCode;
+  const features = [
+    `${esc(plan.initialCredits || "0")} créditos iniciales`,
+    Number(plan.monthlyCredits || 0) > 0 ? `${esc(plan.monthlyCredits)} créditos mensuales` : "Sin renovación mensual",
+    `${esc(plan.creditsPerOrder || "0")} por orden`,
+  ];
+  return `<div class="plan-card ${current ? "current" : ""}">
+    <div class="panel-head" style="padding:0;margin:0">
+      <h2>${esc(plan.name)}</h2>
+      ${current ? `<span class="badge ok">actual</span>` : ""}
+    </div>
+    <div class="plan-price">${esc(plan.price)} <span class="muted small">${esc(plan.currency)}/${esc(plan.interval)}</span></div>
+    <div class="muted small">${esc(plan.description || "")}</div>
+    <div class="plan-limits">
+      <span>${esc(limits.binanceAccounts || 0)} Binance</span>
+      <span>${esc(limits.positioningBots || 0)} anuncios</span>
+      <span>${esc(limits.operators || 0)} operadores</span>
+      <span>${esc(limits.kycLevels || 0)} KYC</span>
+    </div>
+    <ul class="plan-features">${features.map((item) => `<li>${item}</li>`).join("")}</ul>
+    <button class="${current ? "btn" : "primary"}" data-billing-plan="${esc(plan.code)}" ${current ? "disabled" : ""}>
+      ${current ? "Plan actual" : "Activar plan"}
+    </button>
+  </div>`;
+}
+
+async function loadSubscription() {
+  const response = await api("/api/v1/subscription");
+  state.subscription = (response && response.data) || null;
+  state.plans = (state.subscription && state.subscription.plans) || [];
+  if (state.subscription) {
+    const subInfo = state.subscription.subscription || {};
+    state.business = state.business || {};
+    state.business.plan = {
+      name: subInfo.planName,
+      status: subInfo.status,
+      endDate: subInfo.endAt,
+    };
+    state.business.credits = state.subscription.credits || state.business.credits;
+  }
+}
+
+async function activatePlan(code) {
+  state.error = "";
+  state.notice = "";
+  try {
+    const response = await api("/api/v1/subscription/checkout", {
+      method: "POST",
+      body: { planCode: code },
+    });
+    const data = (response && response.data) || {};
+    await loadSubscription();
+    if (data.invoice && data.invoice.status === "paid") {
+      state.notice = "Plan activado.";
+    } else if (data.checkout && data.checkout.url) {
+      state.notice = "Factura creada. Abrí la pasarela para completar el pago.";
+    } else {
+      state.notice = "Factura creada. Queda pendiente de confirmación.";
+    }
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function cancelPlan() {
+  if (!window.confirm("¿Cancelar la suscripción al final del periodo?")) return;
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/subscription/cancel", { method: "POST", body: { atPeriodEnd: true } });
+    await loadSubscription();
+    state.notice = "Cancelación programada para el vencimiento.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function resumePlan() {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/subscription/resume", { method: "POST", body: {} });
+    await loadSubscription();
+    state.notice = "Suscripción reactivada.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function refreshPlan() {
+  state.error = "";
+  state.notice = "";
+  try {
+    await loadSubscription();
+    state.notice = "Suscripción actualizada.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+function roleLabel(role) {
+  return ({ owner: "Dueño", admin: "Administrador", operator: "Operador" })[role] || role || "—";
+}
+
+function roleBadge(role) {
+  const cls = role === "owner" ? "ok" : role === "admin" ? "warn" : "muted";
+  return `<span class="badge ${cls}">${esc(roleLabel(role))}</span>`;
+}
+
+function teamSecretBox() {
+  const enrollment = state.teamEnrollment;
+  if (!enrollment) return "";
+  return `<div class="panel">
+    <div class="panel-head"><h2>Configurar 2FA</h2><span class="badge warn">pendiente</span></div>
+    <p class="muted small">Cargá este secreto en tu app autenticadora (Google Authenticator, Authy, 1Password) y confirmá con el código de 6 dígitos.</p>
+    <div class="kpis">
+      <div class="kpi"><span>Secreto</span><strong class="mono" style="font-size:14px">${esc(enrollment.secret)}</strong></div>
+      <div class="kpi"><span>Vence</span><strong>${when(enrollment.expiresAt)}</strong></div>
+    </div>
+    <div class="muted small mono" style="margin-top:8px;overflow-wrap:anywhere">${esc(enrollment.otpauth)}</div>
+    <form id="team-2fa-confirm" class="form" style="margin-top:14px">
+      <div><label>Código de la app</label><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
+      <div style="display:flex;align-items:flex-end"><button class="primary" type="submit">Activar 2FA</button></div>
+    </form>
+  </div>`;
+}
+
+function teamCodesBox() {
+  const codes = state.teamRecovery;
+  if (!codes.length) return "";
+  return `<div class="notice">
+    <strong>Códigos de recuperación</strong> — guardalos ahora, no se vuelven a mostrar.
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+      ${codes.map((code) => `<code>${esc(code)}</code>`).join("")}
+    </div>
+    <div style="margin-top:8px"><button class="btn" data-team-clear-recovery>Ya los guardé</button></div>
+  </div>`;
+}
+
+function teamTempPasswordBox() {
+  if (!state.teamTempPassword) return "";
+  return `<div class="notice">
+    Contraseña temporal: <code>${esc(state.teamTempPassword)}</code> — se muestra una sola vez y obliga cambio al entrar.
+    <div style="margin-top:8px"><button class="btn" data-team-clear-temp>Listo</button></div>
+  </div>`;
+}
+
+function teamSecurityPanel() {
+  const security = state.team.security || {};
+  return `<div class="panel">
+    <div class="panel-head"><h2>Seguridad de mi cuenta</h2><span class="badge ${security.twoFactor ? "ok" : "warn"}">2FA ${security.twoFactor ? "activo" : "inactivo"}</span></div>
+    <div class="kpis">
+      <div class="kpi"><span>2FA</span><strong>${security.twoFactor ? "Sí" : "No"}</strong></div>
+      <div class="kpi"><span>Códigos de recuperación</span><strong>${esc(security.recoveryCodesLeft || 0)}</strong></div>
+      <div class="kpi"><span>Sesiones activas</span><strong>${esc(security.activeSessions || 0)}</strong></div>
+      <div class="kpi"><span>Cambio obligatorio</span><strong>${security.mustChangePassword ? "Sí" : "No"}</strong></div>
+    </div>
+    <div class="actions" style="margin-top:14px">
+      ${security.twoFactor
+        ? `<button class="btn" data-team-recovery>Regenerar códigos</button>
+           <button class="btn" data-team-2fa-disable>Desactivar 2FA</button>`
+        : `<button class="primary" data-team-2fa-setup>Configurar 2FA</button>`}
+    </div>
+    <form id="team-password-form" class="form" style="margin-top:16px">
+      <div><label>Contraseña actual</label><input name="currentPassword" type="password" autocomplete="current-password" required></div>
+      <div><label>Contraseña nueva</label><input name="newPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn" type="submit">Cambiar contraseña</button></div>
+    </form>
+  </div>`;
+}
+
+function teamSessionsPanel() {
+  const sessions = state.team.sessions || [];
+  const rows = sessions.map((session) => `<tr>
+    <td>${session.current ? `<span class="badge ok">actual</span>` : ""}<div class="small">${esc(session.label || session.userAgent || "—")}</div><div class="muted small">${esc(session.id.slice(0, 12))}…</div></td>
+    <td class="mono small">${esc(session.ip || "—")}</td>
+    <td class="muted small">${when(session.createdAt)}</td>
+    <td class="muted small">${session.lastSeenAt ? when(session.lastSeenAt) : "—"}</td>
+    <td class="actions">${session.current ? "" : `<button class="btn" data-team-session-revoke="${esc(session.id)}">Cerrar</button>`}</td>
+  </tr>`).join("");
+  return `<div class="panel">
+    <div class="panel-head"><h2>Sesiones</h2>
+      <button class="btn" data-team-revoke-others>Cerrar las demás</button>
+    </div>
+    ${rows
+      ? `<div style="overflow:auto"><table>
+          <thead><tr><th>Dispositivo</th><th>IP</th><th>Creada</th><th>Último uso</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>`
+      : `<div class="empty">Sin sesiones activas.</div>`}
+  </div>`;
+}
+
+function teamOperatorsPanel() {
+  const operators = state.team.operators || [];
+  const rows = operators.map((operator) => {
+    const manager = state.user.role === "owner" || state.user.role === "admin";
+    const canEdit = manager && operator.role !== "owner" && operator.id !== state.user.id;
+    const canAdmin = state.user.role === "owner";
+    return `<tr>
+      <td><strong>${esc(operator.email)}</strong><div class="muted small">${esc(operator.id)}</div></td>
+      <td>${roleBadge(operator.role)}</td>
+      <td>${operator.active ? `<span class="badge ok">activo</span>` : `<span class="badge bad">desactivado</span>`}</td>
+      <td>${operator.twoFactor ? `<span class="badge ok">sí</span>` : `<span class="badge muted">no</span>`}</td>
+      <td class="muted small">${operator.mustChangePassword ? "cambio pendiente" : "—"}</td>
+      <td class="actions">
+        ${canEdit ? `
+          <button class="btn" data-team-operator-toggle="${esc(operator.id)}" data-active="${operator.active ? "1" : "0"}">${operator.active ? "Desactivar" : "Activar"}</button>
+          <button class="btn" data-team-operator-reset="${esc(operator.id)}">Clave temporal</button>
+          ${canAdmin && operator.role === "operator" ? `<button class="btn" data-team-operator-role="${esc(operator.id)}" data-role="admin">Nombrar admin</button>` : ""}
+          ${canAdmin && operator.role === "admin" ? `<button class="btn" data-team-operator-role="${esc(operator.id)}" data-role="operator">Quitar admin</button>` : ""}
+        ` : ""}
+      </td>
+    </tr>`;
+  }).join("");
+  return `<div class="panel">
+    <div class="panel-head"><h2>Operadores</h2><span class="muted small">${esc(operators.filter((item) => item.role !== "owner" && item.active).length)} activos</span></div>
+    ${rows
+      ? `<div style="overflow:auto"><table>
+          <thead><tr><th>Email</th><th>Rol</th><th>Estado</th><th>2FA</th><th>Nota</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>`
+      : `<div class="empty">Sin operadores.</div>`}
+    <form id="team-operator-form" class="form" style="margin-top:16px">
+      <div><label>Email</label><input name="email" type="email" autocomplete="off" required></div>
+      <div><label>Contraseña inicial</label><input name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div><label>Rol</label>
+        <select name="role">
+          <option value="operator">Operador</option>
+          ${state.user.role === "owner" ? `<option value="admin">Administrador</option>` : ""}
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end"><button class="primary" type="submit">Crear operador</button></div>
+    </form>
+  </div>`;
+}
+
+function teamAuditPanel() {
+  const entries = state.team.audit || [];
+  const rows = entries.map((entry) => `<tr>
+    <td class="muted small">${when(entry.createdAt)}</td>
+    <td><code>${esc(entry.action)}</code></td>
+    <td class="small">${esc(entry.actor || "—")}</td>
+    <td class="muted small" style="max-width:420px;overflow-wrap:anywhere">${esc(JSON.stringify(entry.data || {}).slice(0, 240))}</td>
+  </tr>`).join("");
+  return `<div class="panel">
+    <div class="panel-head"><h2>Auditoría</h2><span class="muted small">últimos ${esc(entries.length)} eventos</span></div>
+    ${rows
+      ? `<div style="overflow:auto"><table>
+          <thead><tr><th>Fecha</th><th>Acción</th><th>Actor</th><th>Datos</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>`
+      : `<div class="empty">Sin eventos.</div>`}
+  </div>`;
+}
+
+function teamView() {
+  const manager = state.user.role === "owner" || state.user.role === "admin";
+  return `
+    <div class="eyebrow">Equipo</div>
+    <h1>Equipo y seguridad</h1>
+    ${state.user.mustChangePassword ? `<div class="error">Tenés un cambio de contraseña pendiente. Cambiala abajo antes de seguir.</div>` : ""}
+    ${teamCodesBox()}
+    ${teamTempPasswordBox()}
+    ${teamSecretBox()}
+    ${teamSecurityPanel()}
+    ${teamSessionsPanel()}
+    ${manager ? teamOperatorsPanel() : ""}
+    ${manager ? teamAuditPanel() : ""}`;
+}
+
+async function loadTeam() {
+  const security = await api("/api/v1/team/security");
+  const sessions = await api("/api/v1/team/sessions");
+  const manager = state.user.role === "owner" || state.user.role === "admin";
+  let operators = [];
+  let audit = [];
+  if (manager) {
+    const [operatorsResponse, auditResponse] = await Promise.all([
+      api("/api/v1/team/operators"),
+      api("/api/v1/team/audit?limit=60"),
+    ]);
+    operators = (operatorsResponse && operatorsResponse.data) || [];
+    audit = (auditResponse && auditResponse.data) || [];
+  }
+  state.team = {
+    security: (security && security.data) || null,
+    sessions: (sessions && sessions.data) || [],
+    operators,
+    audit,
+  };
+}
+
+async function setupTwoFactor() {
+  state.error = "";
+  state.notice = "";
+  try {
+    const response = await api("/api/v1/team/security/2fa/setup", { method: "POST", body: {} });
+    state.teamEnrollment = (response && response.data) || null;
+    state.notice = "Escaneá el secreto y confirmá el código.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function confirmTwoFactor(code) {
+  state.error = "";
+  state.notice = "";
+  try {
+    const response = await api("/api/v1/team/security/2fa/confirm", {
+      method: "POST",
+      body: { code },
+    });
+    state.teamRecovery = (response && response.data && response.data.recoveryCodes) || [];
+    state.teamEnrollment = null;
+    await loadTeam();
+    state.notice = "2FA activado.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function disableTwoFactor() {
+  const password = window.prompt("Contraseña actual");
+  if (!password) return;
+  const code = window.prompt("Código 2FA o código de recuperación");
+  if (!code) return;
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/team/security/2fa/disable", {
+      method: "POST",
+      body: { password, code },
+    });
+    await loadTeam();
+    state.notice = "2FA desactivado.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function regenerateRecovery() {
+  const password = window.prompt("Contraseña actual");
+  if (!password) return;
+  state.error = "";
+  state.notice = "";
+  try {
+    const response = await api("/api/v1/team/security/recovery-codes", {
+      method: "POST",
+      body: { password },
+    });
+    state.teamRecovery = (response && response.data && response.data.recoveryCodes) || [];
+    await loadTeam();
+    state.notice = "Códigos regenerados. Guardalos.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function changeMyPassword(currentPassword, newPassword) {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/users/me/password", {
+      method: "POST",
+      body: { currentPassword, newPassword },
+    });
+    state.user.mustChangePassword = false;
+    await loadTeam();
+    state.notice = "Contraseña actualizada; las otras sesiones se cerraron.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function revokeTeamSession(id) {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/team/sessions/" + encodeURIComponent(id), { method: "DELETE" });
+    await loadTeam();
+    state.notice = "Sesión cerrada.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function revokeOtherTeamSessions() {
+  state.error = "";
+  state.notice = "";
+  try {
+    const response = await api("/api/v1/team/sessions/revoke-others", { method: "POST", body: {} });
+    const revoked = (response && response.data && response.data.revoked) || 0;
+    await loadTeam();
+    state.notice = revoked + " sesión(es) cerrada(s).";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function createTeamOperator(email, password, role) {
+  state.error = "";
+  state.notice = "";
+  try {
+    const response = await api("/api/v1/team/operators", {
+      method: "POST",
+      body: { email, password, role },
+    });
+    const created = response && response.data;
+    state.notice = "Operador creado: " + ((created && created.email) || email);
+    await loadTeam();
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function toggleTeamOperator(id, active) {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/team/operators/" + encodeURIComponent(id), {
+      method: "PATCH",
+      body: { active },
+    });
+    await loadTeam();
+    state.notice = active ? "Operador activado." : "Operador desactivado.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function resetTeamOperator(id) {
+  state.error = "";
+  state.notice = "";
+  try {
+    const response = await api("/api/v1/team/operators/" + encodeURIComponent(id) + "/reset-password", {
+      method: "POST",
+      body: {},
+    });
+    state.teamTempPassword = (response && response.data && response.data.password) || "";
+    await loadTeam();
+    state.notice = "Contraseña temporal generada.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function changeTeamOperatorRole(id, role) {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/team/operators/" + encodeURIComponent(id), {
+      method: "PATCH",
+      body: { role },
+    });
+    await loadTeam();
+    state.notice = "Rol actualizado.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+function notificationKindLabel(kind) {
+  return ({ orders: "Órdenes", security: "Seguridad", billing: "Pagos", kyc: "KYC", system: "Sistema" })[kind] || kind || "—";
+}
+
+function notificationPrefsPanel() {
+  const prefs = state.notificationPrefs || { inapp: {}, email: {} };
+  const kinds = [["orders", "Órdenes"], ["security", "Seguridad"], ["billing", "Pagos"], ["kyc", "KYC"], ["system", "Sistema"]];
+  const rows = kinds.map(([kind, label]) => `<tr>
+    <td>${esc(label)}</td>
+    <td><input type="checkbox" data-pref-channel="inapp" data-pref-kind="${esc(kind)}" ${prefs.inapp && prefs.inapp[kind] ? "checked" : ""}></td>
+    <td><input type="checkbox" data-pref-channel="email" data-pref-kind="${esc(kind)}" ${prefs.email && prefs.email[kind] ? "checked" : ""}></td>
+  </tr>`).join("");
+  return `<div class="panel">
+    <div class="panel-head"><h2>Preferencias de avisos</h2></div>
+    <form id="notif-prefs-form">
+      <div style="overflow:auto"><table>
+        <thead><tr><th>Tipo</th><th>En el panel</th><th>Email</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+      <p class="muted small" style="margin-top:10px">El canal Email usa el correo de la cuenta; si el servidor no tiene proveedor de email y el perfil tiene teléfono, el aviso sale por WhatsApp. Desactivar el canal no borra el aviso del buzón si "En el panel" sigue activo.</p>
+      <div class="actions" style="margin-top:12px"><button class="primary" type="submit">Guardar preferencias</button></div>
+    </form>
+  </div>`;
+}
+
+function notificationsPanel() {
+  const items = state.notifications || [];
+  const rows = items.map((item) => `<tr>
+    <td style="max-width:520px">
+      <strong>${esc(item.title)}</strong>
+      <div class="muted small">${esc(item.body)}</div>
+      <div class="muted small">${esc(notificationKindLabel(item.kind))} · ${when(item.createdAt)}</div>
+    </td>
+    <td>${item.readAt ? `<span class="badge muted">leída</span>` : `<span class="badge warn">nueva</span>`}</td>
+    <td class="actions">${item.readAt ? "" : `<button class="btn" data-notif-read="${esc(item.id)}">Marcar leída</button>`}</td>
+  </tr>`).join("");
+  return `<div class="panel">
+    <div class="panel-head"><h2>Avisos</h2>
+      <div class="actions">
+        <span class="muted small">${esc(state.notificationsUnread)} sin leer</span>
+        <button class="btn" data-notif-read-all>Marcar todas</button>
+      </div>
+    </div>
+    ${rows
+      ? `<div style="overflow:auto"><table><tbody>${rows}</tbody></table></div>`
+      : `<div class="empty">Sin avisos.</div>`}
+  </div>`;
+}
+
+function accountView() {
+  const profile = state.profile || {};
+  const owner = state.user && state.user.role === "owner";
+  return `
+    <div class="eyebrow">Mi cuenta</div>
+    <h1>Perfil y avisos</h1>
+    <div class="panel">
+      <div class="panel-head"><h2>Datos personales</h2></div>
+      <form id="profile-form" class="form">
+        <div><label>Nombre</label><input name="firstName" value="${esc(profile.firstName || "")}" maxlength="80"></div>
+        <div><label>Apellido</label><input name="lastName" value="${esc(profile.lastName || "")}" maxlength="80"></div>
+        <div><label>Teléfono</label><input name="phone" value="${esc(profile.phone || "")}" maxlength="40" autocomplete="tel"></div>
+        <div><label>País</label><input name="country" value="${esc(profile.country || "")}" maxlength="2" placeholder="VE"></div>
+        <div><label>Zona horaria</label><input name="timezone" value="${esc(profile.timezone || "")}" maxlength="64" placeholder="America/Caracas"></div>
+        <div><label>Negocio</label><input name="businessName" value="${esc((profile.business && profile.business.name) || "")}" maxlength="120" ${owner ? "" : "disabled"}></div>
+        <div style="display:flex;align-items:flex-end"><button class="primary" type="submit">Guardar perfil</button></div>
+      </form>
+      <div class="kpis" style="margin-top:16px">
+        <div class="kpi"><span>Email</span><strong class="small">${esc(profile.email || "")}</strong></div>
+        <div class="kpi"><span>Rol</span><strong>${esc(roleLabel(profile.role || (state.user && state.user.role)))}</strong></div>
+        <div class="kpi"><span>Alta</span><strong class="small">${when(profile.createdAt)}</strong></div>
+        <div class="kpi"><span>Último ingreso</span><strong class="small">${when(profile.lastLoginAt)}</strong></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Cambiar email</h2></div>
+      <p class="muted small">El email de acceso cambia de inmediato. Necesitás tu contraseña actual.</p>
+      <form id="profile-email-form" class="form">
+        <div><label>Email nuevo</label><input name="email" type="email" autocomplete="email" required></div>
+        <div><label>Contraseña actual</label><input name="password" type="password" autocomplete="current-password" required></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn" type="submit">Cambiar email</button></div>
+      </form>
+      <p class="muted small">La contraseña y el 2FA se gestionan en <button class="link" data-nav="equipo">Equipo y seguridad</button>.</p>
+    </div>
+    ${notificationsPanel()}
+    ${notificationPrefsPanel()}`;
+}
+
+function kycStatusBadge(status) {
+  const cls = status === "approved" ? "ok" : status === "rejected" ? "bad" : status === "pending" ? "warn" : "muted";
+  return `<span class="badge ${cls}">${esc(status === "approved" ? "aprobado" : status === "rejected" ? "rechazado" : status === "pending" ? "pendiente" : "sin enviar")}</span>`;
+}
+
+function complianceView() {
+  const kyc = state.kyc || { limit: 0, approvedLevels: 0, levels: [], submissions: [] };
+  const selectable = (kyc.levels || []).find(
+    (level) => level.level <= kyc.limit && (level.status === "none" || level.status === "rejected"),
+  );
+  const levelOptions = (kyc.levels || []).map((level) => {
+    const blocked = level.level > kyc.limit || level.status === "pending" || level.status === "approved";
+    return `<option value="${esc(level.level)}" ${blocked ? "disabled" : ""} ${selectable && selectable.level === level.level ? "selected" : ""}>Nivel ${esc(level.level)} — ${esc(level.name)}</option>`;
+  }).join("");
+  const cards = (kyc.levels || []).map((level) => {
+    const submission = level.submission;
+    return `<div class="panel">
+      <div class="panel-head"><h2>Nivel ${esc(level.level)} — ${esc(level.name)}</h2>${kycStatusBadge(level.status)}</div>
+      <p class="muted small">${esc(level.description)}</p>
+      <div class="muted small">Requisitos: ${esc((level.requirements || []).join(", "))}</div>
+      ${level.level > kyc.limit
+        ? `<div class="notice" style="margin-top:10px">Disponible desde un plan con ${esc(level.level)} niveles KYC.</div>`
+        : submission
+          ? `<div class="muted small" style="margin-top:10px">
+               Enviado ${when(submission.submittedAt)} · documento ${esc(submission.documentNumber)}
+               ${submission.reviewNotes ? `<div>Revisión: ${esc(submission.reviewNotes)}</div>` : ""}
+             </div>`
+          : ""}
+    </div>`;
+  }).join("");
+  const history = (kyc.submissions || []).map((submission) => `<tr>
+    <td>Nivel ${esc(submission.level)}</td>
+    <td>${kycStatusBadge(submission.status)}</td>
+    <td class="muted small">${when(submission.submittedAt)}</td>
+    <td class="muted small">${esc(submission.reviewNotes || "—")}</td>
+  </tr>`).join("");
+  const canSubmit = kyc.limit > 0 && Boolean(selectable);
+  const canReview = state.user && (state.user.role === "owner" || state.user.role === "admin");
+  return `
+    <div class="eyebrow">Compliance</div>
+    <h1>Verificación KYC</h1>
+    <div class="kpis">
+      <div class="kpi"><span>Niveles del plan</span><strong>${esc(kyc.limit)}</strong></div>
+      <div class="kpi"><span>Aprobados</span><strong>${esc(kyc.approvedLevels)}</strong></div>
+      <div class="kpi"><span>Envíos</span><strong>${esc((kyc.submissions || []).length)}</strong></div>
+    </div>
+    ${canSubmit
+      ? `<div class="panel">
+          <div class="panel-head"><h2>Enviar verificación</h2><span class="muted small">revisión manual</span></div>
+          <form id="kyc-form" class="form">
+            <div><label>Nivel</label><select name="level">${levelOptions}</select></div>
+            <div><label>Nombre legal</label><input name="legalName" maxlength="160" required></div>
+            <div><label>Tipo de documento</label>
+              <select name="documentType">
+                <option value="cedula">Cédula</option>
+                <option value="dni">DNI</option>
+                <option value="passport">Pasaporte</option>
+                <option value="other">Otro</option>
+              </select>
+            </div>
+            <div><label>Número de documento</label><input name="documentNumber" maxlength="60" required></div>
+            <div class="full"><label>Documento escaneado (JPG/PNG/WEBP/PDF, máx 3 MB)</label><input name="documentFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+            <div><label>País</label><input name="country" maxlength="2" placeholder="VE" required></div>
+            <div><label>Teléfono</label><input name="phone" maxlength="40"></div>
+            <div class="full"><label>Dirección (nivel 2)</label><input name="address" maxlength="300"></div>
+            <div class="full"><label>Origen de fondos (nivel 3)</label><input name="sourceOfFunds" maxlength="300"></div>
+            <div class="full"><label>Notas</label><textarea name="notes" rows="3" maxlength="1000"></textarea></div>
+            <div style="display:flex;align-items:flex-end"><button class="primary" type="submit">Enviar KYC</button></div>
+          </form>
+        </div>`
+      : `<div class="error">${kyc.limit > 0 ? "Todos los niveles del plan están aprobados o en revisión." : "El plan actual no incluye niveles KYC."} <button class="link" data-nav="suscripcion">Ver planes</button></div>`}
+    ${cards}
+    <div class="panel">
+      <div class="panel-head"><h2>Historial</h2><span class="muted small">${canReview ? "revisión del negocio" : "sólo Dueño/Admin"}</span></div>
+      ${history
+        ? `<div style="overflow:auto"><table><thead><tr><th>Nivel</th><th>Estado</th><th>Fecha</th><th>Notas</th></tr></thead><tbody>${history}</tbody></table></div>`
+        : `<div class="empty">Sin envíos.</div>`}
+    </div>`;
+}
+
+async function loadAccount() {
+  const [profile, notifications, prefs] = await Promise.all([
+    api("/api/v1/profile"),
+    api("/api/v1/notifications?limit=50"),
+    api("/api/v1/notifications/preferences"),
+  ]);
+  state.profile = (profile && profile.data) || null;
+  state.notificationPrefs = (prefs && prefs.data) || null;
+  const inbox = (notifications && notifications.data) || {};
+  state.notifications = inbox.items || [];
+  state.notificationsUnread = inbox.unreadCount || 0;
+}
+
+async function loadKyc() {
+  const response = await api("/api/v1/kyc");
+  state.kyc = (response && response.data) || null;
+}
+
+async function saveProfileForm(form) {
+  const data = new FormData(form);
+  state.error = "";
+  state.notice = "";
+  try {
+    const body = {
+      firstName: String(data.get("firstName") || ""),
+      lastName: String(data.get("lastName") || ""),
+      phone: String(data.get("phone") || ""),
+      country: String(data.get("country") || ""),
+      timezone: String(data.get("timezone") || ""),
+    };
+    if (state.user && state.user.role === "owner") {
+      body.businessName = String(data.get("businessName") || "");
+    }
+    const response = await api("/api/v1/profile", { method: "PATCH", body });
+    state.profile = (response && response.data) || state.profile;
+    if (state.profile) {
+      state.user.firstName = state.profile.firstName;
+      state.user.lastName = state.profile.lastName;
+      state.user.phone = state.profile.phone;
+      state.user.country = state.profile.country;
+      state.user.timezone = state.profile.timezone;
+      if (state.business && state.profile.business) state.business.name = state.profile.business.name;
+    }
+    state.notice = "Perfil actualizado.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function saveEmailForm(form) {
+  const data = new FormData(form);
+  state.error = "";
+  state.notice = "";
+  try {
+    const response = await api("/api/v1/profile/email", {
+      method: "POST",
+      body: {
+        email: String(data.get("email") || "").trim(),
+        password: String(data.get("password") || ""),
+      },
+    });
+    state.profile = (response && response.data) || state.profile;
+    if (state.profile) state.user.email = state.profile.email;
+    state.notice = "Email actualizado.";
+    await loadAccount();
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function saveNotificationPrefs(form) {
+  const inapp = {};
+  const email = {};
+  form.querySelectorAll("[data-pref-channel]").forEach((input) => {
+    const kind = input.dataset.prefKind;
+    if (!kind) return;
+    if (input.dataset.prefChannel === "inapp") inapp[kind] = input.checked;
+    if (input.dataset.prefChannel === "email") email[kind] = input.checked;
+  });
+  state.error = "";
+  state.notice = "";
+  try {
+    const response = await api("/api/v1/notifications/preferences", {
+      method: "PUT",
+      body: { inapp, email },
+    });
+    state.notificationPrefs = (response && response.data) || state.notificationPrefs;
+    state.notice = "Preferencias guardadas.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function readNotification(id) {
+  state.error = "";
+  try {
+    await api("/api/v1/notifications/" + encodeURIComponent(id) + "/read", { method: "POST", body: {} });
+    await loadAccount();
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function readAllNotifications() {
+  state.error = "";
+  try {
+    await api("/api/v1/notifications/read-all", { method: "POST", body: {} });
+    await loadAccount();
+    state.notice = "Avisos marcados como leídos.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function submitKycForm(form) {
+  const data = new FormData(form);
+  state.error = "";
+  state.notice = "";
+  try {
+    const input = form.querySelector('input[name="documentFile"]');
+    const file = input && input.files && input.files[0] ? input.files[0] : null;
+    const body = {
+      level: Number(data.get("level")),
+      legalName: String(data.get("legalName") || ""),
+      documentType: String(data.get("documentType") || ""),
+      documentNumber: String(data.get("documentNumber") || ""),
+      country: String(data.get("country") || ""),
+      phone: String(data.get("phone") || ""),
+      address: String(data.get("address") || ""),
+      sourceOfFunds: String(data.get("sourceOfFunds") || ""),
+      notes: String(data.get("notes") || ""),
+    };
+    if (file) {
+      body.documentFile = {
+        name: file.name,
+        type: file.type,
+        dataBase64: await fileToBase64(file),
+      };
+    }
+    await api("/api/v1/kyc/submissions", { method: "POST", body });
+    await loadKyc();
+    state.notice = "KYC enviado; queda pendiente de revisión.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || "");
+      resolve(result.includes(",") ? result.split(",")[1] || "" : result);
+    };
+    reader.onerror = () => reject(reader.error || new Error("no se pudo leer el archivo"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function downloadKycDocument(id) {
+  state.error = "";
+  try {
+    const response = await fetch("/admin/kyc/" + encodeURIComponent(id) + "/document", {
+      headers: { authorization: "Bearer " + state.adminToken },
+    });
+    if (!response.ok) throw new Error("no se pudo descargar el documento (HTTP " + response.status + ")");
+    const blob = await response.blob();
+    const disposition = response.headers.get("content-disposition") || "";
+    const match = disposition.match(/filename="([^"]+)"/);
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = match ? match[1] : "documento";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5_000);
+  } catch (error) {
+    state.error = error.message;
+    render();
+  }
+}
+
+function adminTabs() {
+  const tabs = [["kyc", "KYC pendientes"], ["outbox", "Cola de avisos"], ["audit", "Auditoría"]];
+  return `<div class="actions" style="margin-bottom:16px">${tabs.map(([tab, label]) =>
+    `<button class="btn ${state.adminTab === tab ? "primary" : ""}" data-admin-tab="${tab}">${label}</button>`
+  ).join("")}
+    <button class="btn" data-admin-refresh>Actualizar</button>
+    <button class="danger" data-admin-logout>Salir de admin</button>
+  </div>`;
+}
+
+function adminKycSection() {
+  const rows = state.adminKyc.map((item) => `<tr>
+    <td><strong>${esc(item.businessName)}</strong><div class="muted small">${esc(item.userEmail)}</div></td>
+    <td>Nivel ${esc(item.level)}<div class="muted small">${esc(item.legalName)}</div></td>
+    <td class="muted small">${esc(item.documentType)} ${esc(item.documentNumberFull)}<div>${esc(item.country)}</div>
+      ${item.hasDocument ? `<div><button class="link" data-kyc-doc="${esc(item.id)}">ver archivo</button></div>` : ""}
+    </td>
+    <td class="muted small">${when(item.submittedAt)}</td>
+    <td style="min-width:220px"><input data-kyc-notes="${esc(item.id)}" placeholder="Notas de revisión" maxlength="1000"></td>
+    <td><div class="actions">
+      <button class="primary" data-kyc-approve="${esc(item.id)}">Aprobar</button>
+      <button class="danger" data-kyc-reject="${esc(item.id)}">Rechazar</button>
+    </div></td>
+  </tr>`).join("");
+  return `<div class="panel">
+    <div class="panel-head"><h2>KYC pendientes</h2><span class="muted small">${esc(state.adminKyc.length)} en cola</span></div>
+    ${rows
+      ? `<div style="overflow:auto"><table><thead><tr><th>Negocio</th><th>Nivel</th><th>Documento</th><th>Enviado</th><th>Notas</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : `<div class="empty">Sin envíos pendientes.</div>`}
+  </div>`;
+}
+
+function adminOutboxSection() {
+  const summary = state.adminOutboxSummary.length
+    ? state.adminOutboxSummary.map((row) => `<span class="chip ${row.status === "sent" ? "ok" : row.status === "failed" ? "bad" : "warn"}">${esc(row.channel)} · ${esc(row.status)}: ${esc(row.total)}</span>`).join("")
+    : `<span class="muted small">Sin entregas registradas. Configurá EMAIL_PROVIDER o WHATSAPP_API_URL.</span>`;
+  const rows = state.adminOutbox.map((item) => `<tr>
+    <td class="muted small">${when(item.createdAt)}</td>
+    <td>${esc(item.channel)}</td>
+    <td class="muted small">${esc(item.destination)}</td>
+    <td>${esc(item.subject)}<div class="muted small">${esc(String(item.status))}</div></td>
+    <td>${esc(item.attempts)}</td>
+    <td class="muted small">${esc(item.lastError || "—")}</td>
+    <td class="muted small">${when(item.sentAt)}</td>
+  </tr>`).join("");
+  return `<div class="panel">
+    <div class="panel-head"><h2>Cola de avisos</h2>
+      <div class="actions">
+        <span class="muted small">${esc(state.adminOutboxPending)} pendientes</span>
+        <button class="btn" data-admin-dispatch>Procesar cola</button>
+      </div>
+    </div>
+    <div class="chips" style="margin-bottom:12px">${summary}</div>
+    ${rows
+      ? `<div style="overflow:auto"><table><thead><tr><th>Creado</th><th>Canal</th><th>Destino</th><th>Asunto</th><th>Intentos</th><th>Error</th><th>Enviado</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : `<div class="empty">Sin envíos en la cola.</div>`}
+  </div>`;
+}
+
+function adminAuditSection() {
+  const rows = state.adminAudit.map((entry) => `<tr>
+    <td class="muted small">${when(entry.createdAt)}</td>
+    <td><strong>${esc(entry.action)}</strong></td>
+    <td class="muted small">${esc(entry.actor || "—")}</td>
+    <td class="muted small" style="max-width:420px;word-break:break-word">${esc(JSON.stringify(entry.data ?? {}).slice(0, 240))}</td>
+  </tr>`).join("");
+  return `<div class="panel">
+    <div class="panel-head"><h2>Auditoría global</h2><span class="muted small">últimos ${esc(state.adminAudit.length)} eventos</span></div>
+    ${rows
+      ? `<div style="overflow:auto"><table><thead><tr><th>Fecha</th><th>Acción</th><th>Actor</th><th>Datos</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : `<div class="empty">Sin eventos.</div>`}
+  </div>`;
+}
+
+function adminView() {
+  if (!state.adminToken) {
+    return `
+      <div class="eyebrow">Administración</div>
+      <h1>Consola admin</h1>
+      <div class="panel" style="max-width:520px">
+        <div class="panel-head"><h2>Token de administración</h2></div>
+        <p class="muted small">Usá el valor de <code>ADMIN_TOKEN</code> del servidor. Queda en este navegador; no se envía al negocio.</p>
+        <form id="admin-token-form" class="form" style="margin-top:12px">
+          <div class="full"><label>Token</label><input name="token" type="password" autocomplete="off" required></div>
+          <div><button class="primary" type="submit">Entrar</button></div>
+        </form>
+      </div>`;
+  }
+  const content = state.adminTab === "outbox" ? adminOutboxSection()
+    : state.adminTab === "audit" ? adminAuditSection()
+    : adminKycSection();
+  return `
+    <div class="eyebrow">Administración</div>
+    <h1>Consola admin</h1>
+    ${adminTabs()}
+    ${content}`;
+}
+
+async function loadAdmin() {
+  if (!state.adminToken) return;
+  const [kyc, outbox, audit] = await Promise.all([
+    apiAdmin("/admin/kyc?status=pending&limit=100"),
+    apiAdmin("/admin/notifications/outbox?limit=100"),
+    apiAdmin("/admin/audit?limit=50"),
+  ]);
+  state.adminKyc = (kyc && kyc.kyc) || [];
+  state.adminOutbox = (outbox && outbox.outbox) || [];
+  state.adminOutboxSummary = (outbox && outbox.summary) || [];
+  state.adminOutboxPending = (outbox && outbox.pending) || 0;
+  state.adminAudit = (audit && audit.audit) || [];
+}
+
+async function saveAdminToken(form) {
+  const data = new FormData(form);
+  state.adminToken = String(data.get("token") || "").trim();
+  state.error = "";
+  state.notice = "";
+  if (!state.adminToken) {
+    state.error = "token vacío";
+    render();
+    return;
+  }
+  localStorage.setItem("s5.panel.adminToken", state.adminToken);
+  try {
+    await loadAdmin();
+    state.notice = "Sesión admin iniciada.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+function clearAdminToken() {
+  state.adminToken = "";
+  state.adminKyc = [];
+  state.adminOutbox = [];
+  state.adminOutboxSummary = [];
+  state.adminOutboxPending = 0;
+  state.adminAudit = [];
+  localStorage.removeItem("s5.panel.adminToken");
+  state.notice = "";
+  state.error = "";
+  render();
+}
+
+async function dispatchOutbox() {
+  state.error = "";
+  state.notice = "";
+  try {
+    const response = await apiAdmin("/admin/notifications/dispatch", { method: "POST", body: {} });
+    const result = (response && response.dispatch) || {};
+    state.notice = `Cola procesada: ${result.sent || 0} enviados, ${result.retried || 0} reintentos, ${result.failed || 0} fallidos, ${result.skipped || 0} sin proveedor.`;
+    await loadAdmin();
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function reviewKycRow(id, status) {
+  const input = document.querySelector(`[data-kyc-notes="${id}"]`);
+  const notes = input ? input.value : "";
+  state.error = "";
+  state.notice = "";
+  try {
+    await apiAdmin("/admin/kyc/" + encodeURIComponent(id) + "/review", {
+      method: "POST",
+      body: { status, notes },
+    });
+    state.notice = status === "approved" ? "KYC aprobado." : "KYC rechazado.";
+    await loadAdmin();
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+function settingsView() {
+  const business = state.business || {};
+  const plan = business.plan || {};
+  const billing = state.subscription || {};
+  const subInfo = billing.subscription || {};
+  const credits = billing.credits || business.credits || {};
+  return `
+    <div class="eyebrow">Ajustes</div>
+    <h1>Ajustes</h1>
+    <div class="panel" style="margin-top:20px">
+      <div class="panel-head"><h2>Cuenta</h2>
+        <div class="actions">
+          <button class="btn" data-nav="suscripcion">Suscripción</button>
+          <button class="btn" data-nav="equipo">Equipo y seguridad</button>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><span>Email</span><strong>${esc(state.user.email)}</strong></div>
+        <div class="kpi"><span>Negocio</span><strong>${esc(business.name || "—")}</strong></div>
+        <div class="kpi"><span>Plan</span><strong>${esc(plan.name || subInfo.planName || "—")}</strong></div>
+        <div class="kpi"><span>Estado</span><strong>${esc(plan.status || subInfo.status || "—")}</strong></div>
+        <div class="kpi"><span>Créditos</span><strong>${esc(credits.balance || "—")}</strong></div>
+        <div class="kpi"><span>Vence</span><strong>${when(subInfo.endAt || plan.endDate)}</strong></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>IP de egreso</h2></div>
+      <div class="ipbox"><code>${esc(state.egress && state.egress.ip || "no configurada")}</code></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Sesión</h2></div>
+      <button class="danger" id="logout">Cerrar sesión</button>
+    </div>`;
+}
+
+function chatsView() {
+  if (!state.accounts.length) {
+    return `<div class="eyebrow">Chats</div><h1>Chats</h1>
+      <div class="empty">Conectá una cuenta de Binance para ver chats.
+      <button class="link" data-nav="binance">Ir a Binance</button></div>`;
+  }
+  const accountId = state.chatAccount || state.accounts[0].id;
+  const thread = state.chatThread;
+  const list = state.threads.length
+    ? state.threads.map((item) => {
+        const active = thread && thread.accountId === item.accountId && thread.orderNumber === item.orderNumber;
+        return `<button class="chat-item ${active ? "active" : ""}" data-thread="${esc(item.accountId)}|${esc(item.orderNumber)}">
+          <div class="who"><span>${esc(item.counterpart || item.orderNumber)}</span>${item.unread ? `<span class="badge warn">${esc(item.unread)}</span>` : ""}</div>
+          <div class="prev">${esc(item.lastMessage || "sin mensajes")}</div>
+        </button>`;
+      }).join("")
+    : `<div class="empty">Sin conversaciones todavía.</div>`;
+  return `
+    <div class="eyebrow">Chats</div>
+    <h1>Chats</h1>
+    <div class="panel" style="margin-top:20px;padding:0">
+      <div class="panel-head" style="padding:14px 16px;margin:0">
+        <h2>Conversaciones</h2>
+        <div class="actions">
+          <select id="chats-account" style="max-width:260px">
+            ${state.accounts.map((account) => `<option value="${esc(account.id)}" ${account.id === accountId ? "selected" : ""}>${esc(account.name)}</option>`).join("")}
+          </select>
+          <button class="btn" id="chat-refresh">Actualizar</button>
+          <button class="btn" id="chat-flush">Enviar cola</button>
+        </div>
+      </div>
+      <div class="chat-wrap">
+        <div class="chat-list">${list}</div>
+        ${chatPane()}
+      </div>
+    </div>`;
+}
+
+function chatPane() {
+  const thread = state.chatThread;
+  if (!thread) return `<div class="chat-pane"><div class="empty" style="margin:16px">Elegí una conversación.</div></div>`;
+  const order = state.chatOrder;
+  const messages = state.chatMessages.map((message) => {
+    const cls = message.sender === "system" ? "system" : message.isSelf ? "self" : "other";
+    const failed = message.status === "failed" ? " failed" : "";
+    const body = message.content ? esc(message.content) : "<em>imagen</em>";
+    return `<div class="bubble ${cls}${failed}">${body}
+      <span class="meta">${esc(when(message.createdAt))} · ${esc(message.status)}</span></div>`;
+  }).join("");
+  const actions = [];
+  if (order) {
+    const status = String(order.status || "").toUpperCase();
+    const type = String(order.tradeType || "").toUpperCase();
+    if (type === "BUY" && status === "TRADING" && !order.markedPaidAt) {
+      actions.push(`<button class="primary" data-order-action="mark-paid">Marcar pagada</button>`);
+    }
+    if (type === "SELL" && status === "TRADING") {
+      actions.push(`<button class="primary" data-order-action="release">Liberar activos</button>`);
+    }
+    if (status === "TRADING") {
+      actions.push(`<button class="btn" data-order-action="cancel">Cancelar orden</button>`);
+    }
+  }
+  return `
+    <div class="chat-pane">
+      <div class="chat-head">
+        <div>
+          <strong>${esc((order && order.counterpart) || thread.orderNumber)}</strong>
+          <div class="muted small">Orden ${esc(thread.orderNumber)}${order ? ` · ${esc(order.status || "—")} · ${esc(order.paymentStatus || "sin pago")}` : ""}</div>
+        </div>
+        <div class="actions">${actions.join("")}</div>
+      </div>
+      <div class="chat-body">${messages || `<div class="empty">Sin mensajes.</div>`}</div>
+      <form id="chat-form" class="chat-compose">
+        <input name="content" placeholder="Escribí un mensaje" autocomplete="off" required>
+        <button class="primary" type="submit">Enviar</button>
+      </form>
+    </div>`;
+}
+
+async function loadChats(accountId) {
+  const id = accountId || state.chatAccount || (state.accounts[0] && state.accounts[0].id) || null;
+  state.chatAccount = id;
+  const response = await api("/api/v1/chats/threads" + (id ? "?accountId=" + encodeURIComponent(id) : ""));
+  state.threads = (response && response.data) || [];
+  if (state.chatThread && !state.threads.some((item) => item.accountId === state.chatThread.accountId && item.orderNumber === state.chatThread.orderNumber)) {
+    state.chatThread = null;
+    state.chatMessages = [];
+    state.chatOrder = null;
+  }
+  if (!state.chatThread && state.threads.length) {
+    await openThread(state.threads[0].accountId, state.threads[0].orderNumber, false);
+  } else if (state.chatThread) {
+    await refreshThread(false);
+  }
+}
+
+async function openThread(accountId, orderNumber, shouldRender = true) {
+  state.chatThread = { accountId, orderNumber };
+  await refreshThread(false);
+  try {
+    await api(`/api/v1/chats/threads/${encodeURIComponent(accountId)}/${encodeURIComponent(orderNumber)}/read`, { method: "POST", body: {} });
+    const item = state.threads.find((entry) => entry.accountId === accountId && entry.orderNumber === orderNumber);
+    if (item) item.unread = 0;
+  } catch {
+    /* el hilo se marca como leído cuando el backend está disponible */
+  }
+  if (shouldRender) render();
+}
+
+async function refreshThread(shouldRender = true) {
+  const thread = state.chatThread;
+  if (!thread) return;
+  const base = `/api/v1/chats/threads/${encodeURIComponent(thread.accountId)}/${encodeURIComponent(thread.orderNumber)}`;
+  const [messages, order] = await Promise.all([
+    api(base + "/messages"),
+    api("/api/v1/binance-orders/" + encodeURIComponent(thread.orderNumber)).catch(() => null),
+  ]);
+  state.chatMessages = (messages && messages.data) || [];
+  state.chatOrder = (order && order.data) || null;
+  if (shouldRender) render();
+}
+
+async function submitChat(event) {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  const content = String(form.get("content") || "").trim();
+  if (!content || !state.chatThread) return;
+  try {
+    await api(`/api/v1/chats/threads/${encodeURIComponent(state.chatThread.accountId)}/${encodeURIComponent(state.chatThread.orderNumber)}/messages`, {
+      method: "POST",
+      body: { content },
+    });
+    await refreshThread(false);
+    state.notice = "Mensaje en cola.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function orderAction(kind) {
+  const thread = state.chatThread;
+  if (!thread) return;
+  const verb = kind === "mark-paid" ? "mark-as-paid" : kind === "release" ? "release-asset" : "cancel";
+  try {
+    const response = await api(`/api/v1/binance-accounts/${encodeURIComponent(thread.accountId)}/orders/${encodeURIComponent(thread.orderNumber)}/${verb}`, {
+      method: "POST",
+      body: {},
+    });
+    const data = response && response.data;
+    state.notice = data && data.queued ? "Acción en cola para el agente." : "Acción aplicada.";
+    await loadChats(thread.accountId);
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+function reconView() {
+  if (state.reconSession) return reconSessionView();
+  const rows = (state.recon || []).map((session) => `<tr>
+    <td class="small">${esc(session.sessionId)}</td>
+    <td>${esc(session.bankSlug || "—")}<div class="small muted">${esc(session.rail || "")}</div></td>
+    <td>${esc(session.payments)}</td>
+    <td>${esc(session.shots)}</td>
+    <td>${session.done ? `<span class="badge ok">completa</span>` : `<span class="badge warn">abierta</span>`}</td>
+    <td>${esc(when(session.updatedAt))}</td>
+    <td><button class="btn" data-recon="${esc(session.sessionId)}">Abrir</button></td>
+  </tr>`).join("");
+  return `
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div class="eyebrow">Recon</div>
+        <h1>Sesiones</h1>
+        <p class="muted">Capturas XML y screenshots que manda el agente.</p>
+      </div>
+      <button class="btn" id="recon-refresh">Actualizar</button>
+    </div>
+    <div class="panel" style="margin-top:20px">
+      ${rows
+        ? `<div style="overflow:auto"><table>
+            <thead><tr><th>Sesión</th><th>Banco</th><th>Pagos</th><th>Shots</th><th>Estado</th><th>Actualizada</th><th></th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table></div>`
+        : `<div class="empty">Todavía no hay sesiones de recon.</div>`}
+    </div>`;
+}
+
+function reconSessionView() {
+  const session = state.reconSession;
+  const payments = (session.paymentsDetail || []).map((payment) => {
+    const steps = (payment.steps || []).map((step) => `<details style="margin:6px 0">
+      <summary class="small">Paso ${esc(step.seq)}${step.keys && step.keys.length ? ` · ${esc(step.keys.join(", "))}` : ""}</summary>
+      ${step.xml ? `<pre class="xml">${esc(step.xml)}</pre>` : `<div class="small muted" style="padding:8px 0">Sin XML.</div>`}
+    </details>`).join("");
+    return `<div class="panel" style="background:#0a1222">
+      <div class="panel-head">
+        <h2>Pago ${esc(payment.paymentIndex)}</h2>
+        ${payment.done ? `<span class="badge ok">completa</span>` : `<span class="badge warn">abierta</span>`}
+      </div>
+      ${steps || `<div class="small muted">Sin pasos.</div>`}
+    </div>`;
+  }).join("");
+  const shots = (session.shotsDetail || []).map((shot) => `<figure class="shot">
+    <img data-shot="${esc(shot.name)}" alt="${esc(shot.name)}">
+    <figcaption>Pago ${esc(shot.paymentIndex)} · #${esc(shot.seq)}<br><span class="muted">${esc(Math.round((shot.size || 0) / 1024))} KB</span></figcaption>
+  </figure>`).join("");
+  return `
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div class="eyebrow">Recon</div>
+        <h1>${esc(session.sessionId)}</h1>
+        <p class="muted">${esc(session.bankSlug || "—")} · ${esc(session.rail || "sin riel")} · ${esc(session.appVersion || "")}</p>
+      </div>
+      <button class="btn" data-recon-back="1">Volver</button>
+    </div>
+    <div class="grid stats" style="margin-top:20px">
+      <div class="card"><div class="stat-label">Pagos</div><div class="stat-value">${esc(session.payments)}</div></div>
+      <div class="card"><div class="stat-label">Screenshots</div><div class="stat-value">${esc(session.shots)}</div></div>
+      <div class="card"><div class="stat-label">Estado</div><div class="stat-value">${session.done ? "Completa" : "Abierta"}</div></div>
+      <div class="card"><div class="stat-label">Actualizada</div><div class="stat-value" style="font-size:14px">${esc(when(session.updatedAt))}</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Screenshots</h2><span class="muted small">${esc((session.shotsDetail || []).length)}</span></div>
+      ${shots ? `<div class="shots">${shots}</div>` : `<div class="empty">Sin screenshots.</div>`}
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Capturas XML</h2><span class="muted small">${esc((session.paymentsDetail || []).length)}</span></div>
+      ${payments || `<div class="empty">Sin capturas.</div>`}
+    </div>`;
+}
+
+async function loadRecon() {
+  const response = await api("/api/v1/recon/sessions");
+  state.recon = (response && response.data) || [];
+}
+
+async function refreshRecon() {
+  state.error = "";
+  state.notice = "";
+  try {
+    await loadRecon();
+    state.notice = "Sesiones actualizadas.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function openRecon(id) {
+  state.error = "";
+  state.notice = "";
+  try {
+    const response = await api("/api/v1/recon/sessions/" + encodeURIComponent(id));
+    state.reconSession = response.data;
+    state.view = "recon";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+function hydrateShots() {
+  if (state.view !== "recon" || !state.reconSession) return;
+  for (const url of state.shotUrls) URL.revokeObjectURL(url);
+  state.shotUrls = [];
+  const sessionId = state.reconSession.sessionId;
+  document.querySelectorAll("img[data-shot]").forEach(async (img) => {
+    try {
+      const response = await fetch(
+        "/api/v1/recon/sessions/" + encodeURIComponent(sessionId) + "/shots/" + encodeURIComponent(img.dataset.shot),
+        { headers: { authorization: "Bearer " + state.token } },
+      );
+      if (!response.ok) return;
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      state.shotUrls.push(url);
+      img.src = url;
+    } catch {
+      /* imagen no disponible */
+    }
+  });
+}
+
+function bind() {
+  document.querySelectorAll("[data-nav]").forEach((element) => {
+    element.onclick = async () => {
+      state.view = element.dataset.nav;
+      state.error = "";
+      state.notice = "";
+      if (state.view === "recon") {
+        try {
+          await loadRecon();
+        } catch (error) {
+          state.error = error.message;
+        }
+      }
+      if (state.view === "pagos") {
+        try {
+          await loadP2p();
+        } catch (error) {
+          state.error = error.message;
+        }
+      }
+      if (state.view === "orders" && state.accounts.length) {
+        const accountId = state.selected || state.accounts[0].id;
+        state.selected = accountId;
+        try {
+          await loadOrders(accountId);
+        } catch (error) {
+          state.error = error.message;
+        }
+      }
+      if (state.view === "chats" && state.accounts.length) {
+        try {
+          await loadChats(state.chatAccount || state.accounts[0].id);
+        } catch (error) {
+          state.error = error.message;
+        }
+      }
+      if (state.view === "anuncios" && state.accounts.length) {
+        try {
+          await loadAds(state.adsAccount || state.accounts[0].id);
+        } catch (error) {
+          state.error = error.message;
+        }
+      }
+      if (state.view === "metricas") {
+        try {
+          await loadMetrics();
+        } catch (error) {
+          state.error = error.message;
+        }
+      }
+      if (state.view === "suscripcion") {
+        try {
+          await loadSubscription();
+        } catch (error) {
+          state.error = error.message;
+        }
+      }
+      if (state.view === "equipo") {
+        try {
+          await loadTeam();
+        } catch (error) {
+          state.error = error.message;
+        }
+      }
+      if (state.view === "cuenta") {
+        try {
+          await loadAccount();
+        } catch (error) {
+          state.error = error.message;
+        }
+      }
+      if (state.view === "compliance") {
+        try {
+          await loadKyc();
+        } catch (error) {
+          state.error = error.message;
+        }
+      }
+      if (state.view === "admin") {
+        try {
+          await loadAdmin();
+        } catch (error) {
+          state.error = error.message;
+        }
+      }
+      render();
+    };
+  });
+  document.querySelectorAll("[data-thread]").forEach((element) => {
+    element.onclick = async () => {
+      const [accountId, orderNumber] = String(element.dataset.thread || "").split("|");
+      if (!accountId || !orderNumber) return;
+      state.error = "";
+      try {
+        await openThread(accountId, orderNumber, false);
+      } catch (error) {
+        state.error = error.message;
+      }
+      render();
+    };
+  });
+  const chatsAccount = document.querySelector("#chats-account");
+  if (chatsAccount) chatsAccount.onchange = async () => {
+    state.chatThread = null;
+    state.chatMessages = [];
+    state.chatOrder = null;
+    try {
+      await loadChats(chatsAccount.value);
+    } catch (error) {
+      state.error = error.message;
+    }
+    render();
+  };
+  const chatRefresh = document.querySelector("#chat-refresh");
+  if (chatRefresh) chatRefresh.onclick = async () => {
+    state.error = "";
+    try {
+      await loadChats(state.chatAccount);
+      state.notice = "Chats actualizados.";
+    } catch (error) {
+      state.error = error.message;
+    }
+    render();
+  };
+  const chatFlush = document.querySelector("#chat-flush");
+  if (chatFlush) chatFlush.onclick = async () => {
+    state.error = "";
+    try {
+      const response = await api("/api/v1/chats/flush", { method: "POST", body: {} });
+      const data = (response && response.data) || {};
+      state.notice = `Cola procesada: ${data.sent ?? 0} enviados, ${data.pending ?? 0} pendientes.`;
+      await loadChats(state.chatAccount);
+    } catch (error) {
+      state.error = error.message;
+    }
+    render();
+  };
+  const chatForm = document.querySelector("#chat-form");
+  if (chatForm) chatForm.onsubmit = submitChat;
+  document.querySelectorAll("[data-order-action]").forEach((element) => {
+    element.onclick = () => orderAction(element.dataset.orderAction);
+  });
+  document.querySelectorAll("[data-recon]").forEach((element) => {
+    element.onclick = () => openRecon(element.dataset.recon);
+  });
+  const reconBack = document.querySelector("[data-recon-back]");
+  if (reconBack) reconBack.onclick = () => { state.reconSession = null; render(); };
+  const reconRefresh = document.querySelector("#recon-refresh");
+  if (reconRefresh) reconRefresh.onclick = () => refreshRecon();
+  document.querySelectorAll("[data-open]").forEach((element) => {
+    element.onclick = () => openAccount(element.dataset.open);
+  });
+  document.querySelectorAll("[data-refresh]").forEach((element) => {
+    element.onclick = () => refreshPermissions(element.dataset.refresh);
+  });
+  document.querySelectorAll("[data-poll]").forEach((element) => {
+    element.onclick = () => pollAccount(element.dataset.poll);
+  });
+  document.querySelectorAll("[data-deactivate]").forEach((element) => {
+    element.onclick = () => deactivateAccount(element.dataset.deactivate);
+  });
+  const loginForm = document.querySelector("#login-form");
+  if (loginForm) loginForm.onsubmit = onLogin;
+  const twofaForm = document.querySelector("#twofa-form");
+  if (twofaForm) twofaForm.onsubmit = onVerify;
+  const forgotForm = document.querySelector("#forgot-form");
+  if (forgotForm) forgotForm.onsubmit = onForgot;
+  const resetForm = document.querySelector("#reset-form");
+  if (resetForm) resetForm.onsubmit = onResetPassword;
+  document.querySelectorAll("[data-recover-forgot]").forEach((element) => {
+    element.onclick = () => {
+      state.recoverMode = "forgot";
+      state.notice = "";
+      state.error = "";
+      renderLogin();
+    };
+  });
+  document.querySelectorAll("[data-recover-back]").forEach((element) => {
+    element.onclick = () => {
+      state.recoverMode = "";
+      state.notice = "";
+      state.error = "";
+      renderLogin();
+    };
+  });
+  const connectForm = document.querySelector("#connect-form");
+  if (connectForm) connectForm.onsubmit = onConnect;
+  const ordersSelect = document.querySelector("#orders-account");
+  if (ordersSelect) ordersSelect.onchange = () => selectOrders(ordersSelect.value);
+  const copy = document.querySelector("#copy-ip");
+  if (copy) copy.onclick = async () => {
+    if (!state.egress || !state.egress.ip) return;
+    await navigator.clipboard.writeText(state.egress.ip);
+    state.notice = "IP copiada.";
+    render();
+  };
+  const logoutButton = document.querySelector("#logout");
+  if (logoutButton) logoutButton.onclick = logout;
+  document.querySelectorAll("[data-pay]").forEach((element) => {
+    element.onclick = () => openPay(element.dataset.pay);
+  });
+  const payCancel = document.querySelector("[data-pay-cancel]");
+  if (payCancel) payCancel.onclick = () => { state.payOrder = null; render(); };
+  const payForm = document.querySelector("#pay-form");
+  if (payForm) payForm.onsubmit = submitPay;
+  const payIntegration = document.querySelector("#pay-integration");
+  if (payIntegration) payIntegration.onchange = () => {
+    if (state.payOrder) state.payOrder.integrationId = payIntegration.value;
+    render();
+  };
+  const integrationForm = document.querySelector("#integration-form");
+  if (integrationForm) integrationForm.onsubmit = submitIntegration;
+  const integrationAccount = document.querySelector("#integration-account");
+  if (integrationAccount) integrationAccount.onchange = () => {
+    const account = state.bankAccounts.find((item) => item.accountRef === integrationAccount.value);
+    const railSelect = document.querySelector("#integration-rail");
+    if (railSelect && account) {
+      railSelect.innerHTML = (account.rails || []).map((rail) => `<option value="${esc(rail)}">${esc(rail)}</option>`).join("");
+    }
+  };
+  document.querySelectorAll("[data-limits-form]").forEach((form) => {
+    form.onsubmit = (event) => submitLimits(event, form.dataset.limitsForm);
+  });
+  document.querySelectorAll("[data-toggle-pay]").forEach((element) => {
+    element.onclick = () => toggleIntegration(element.dataset.togglePay, "autoPay", element.dataset.value);
+  });
+  document.querySelectorAll("[data-toggle-active]").forEach((element) => {
+    element.onclick = () => toggleIntegration(element.dataset.toggleActive, "isActive", element.dataset.value);
+  });
+  document.querySelectorAll("[data-integration-delete]").forEach((element) => {
+    element.onclick = () => deleteIntegration(element.dataset.integrationDelete);
+  });
+  const pauseForm = document.querySelector("#pause-form");
+  if (pauseForm) pauseForm.onsubmit = submitPause;
+  document.querySelectorAll("[data-resume]").forEach((element) => {
+    element.onclick = () => resumePause(element.dataset.resume);
+  });
+  document.querySelectorAll("[data-action-retry]").forEach((element) => {
+    element.onclick = () => retryOrderAction(element.dataset.actionRetry);
+  });
+  document.querySelectorAll("[data-action-complete]").forEach((element) => {
+    element.onclick = () => completeOrderAction(element.dataset.actionComplete);
+  });
+  const p2pRefresh = document.querySelector("#p2p-refresh");
+  if (p2pRefresh) p2pRefresh.onclick = () => refreshP2p();
+  const adsAccount = document.querySelector("#ads-account");
+  if (adsAccount) adsAccount.onchange = async () => {
+    try {
+      await loadAds(adsAccount.value);
+    } catch (error) {
+      state.error = error.message;
+    }
+    render();
+  };
+  const adsRefresh = document.querySelector("#ads-refresh");
+  if (adsRefresh) adsRefresh.onclick = async () => {
+    state.error = "";
+    try {
+      await loadAds(state.adsAccount);
+      state.notice = "Anuncios actualizados.";
+    } catch (error) {
+      state.error = error.message;
+    }
+    render();
+  };
+  const adsSync = document.querySelector("#ads-sync");
+  if (adsSync) adsSync.onclick = syncAds;
+  const adForm = document.querySelector("#ad-form");
+  if (adForm) adForm.onsubmit = submitAd;
+  document.querySelectorAll("[data-ad-price]").forEach((element) => {
+    element.onclick = () => saveAdPrice(element.dataset.adPrice);
+  });
+  document.querySelectorAll("[data-ad-pause]").forEach((element) => {
+    element.onclick = () => toggleAd(element.dataset.adPause, "pause");
+  });
+  document.querySelectorAll("[data-ad-resume]").forEach((element) => {
+    element.onclick = () => toggleAd(element.dataset.adResume, "resume");
+  });
+  document.querySelectorAll("[data-ad-publish]").forEach((element) => {
+    element.onclick = () => publishAd(element.dataset.adPublish);
+  });
+  document.querySelectorAll("[data-template-form]").forEach((form) => {
+    form.onsubmit = (event) => saveTemplate(event, form);
+  });
+  const priceRefForm = document.querySelector("#price-ref-form");
+  if (priceRefForm) priceRefForm.onsubmit = savePriceRef;
+  const priceRefresh = document.querySelector("#price-refresh");
+  if (priceRefresh) priceRefresh.onclick = refreshPriceRefs;
+  document.querySelectorAll("[data-ad-action-retry]").forEach((element) => {
+    element.onclick = () => adAction(element.dataset.adActionRetry, "retry");
+  });
+  document.querySelectorAll("[data-ad-action-complete]").forEach((element) => {
+    element.onclick = () => adAction(element.dataset.adActionComplete, "complete");
+  });
+  const metricsRefresh = document.querySelector("#metrics-refresh");
+  if (metricsRefresh) metricsRefresh.onclick = async () => {
+    state.error = "";
+    try {
+      await loadMetrics();
+      state.notice = "Métricas actualizadas.";
+    } catch (error) {
+      state.error = error.message;
+    }
+    render();
+  };
+  document.querySelectorAll("[data-billing-plan]").forEach((element) => {
+    element.onclick = () => activatePlan(element.dataset.billingPlan);
+  });
+  const billingCancel = document.querySelector("[data-billing-cancel]");
+  if (billingCancel) billingCancel.onclick = () => cancelPlan();
+  const billingResume = document.querySelector("[data-billing-resume]");
+  if (billingResume) billingResume.onclick = () => resumePlan();
+  document.querySelectorAll("[data-billing-refresh]").forEach((element) => {
+    element.onclick = () => refreshPlan();
+  });
+  const teamSetup = document.querySelector("[data-team-2fa-setup]");
+  if (teamSetup) teamSetup.onclick = () => setupTwoFactor();
+  const teamConfirm = document.querySelector("#team-2fa-confirm");
+  if (teamConfirm) teamConfirm.onsubmit = (event) => {
+    event.preventDefault();
+    const form = new FormData(teamConfirm);
+    confirmTwoFactor(String(form.get("code") || "").trim());
+  };
+  const teamDisable = document.querySelector("[data-team-2fa-disable]");
+  if (teamDisable) teamDisable.onclick = () => disableTwoFactor();
+  const teamRecoveryButton = document.querySelector("[data-team-recovery]");
+  if (teamRecoveryButton) teamRecoveryButton.onclick = () => regenerateRecovery();
+  const clearRecovery = document.querySelector("[data-team-clear-recovery]");
+  if (clearRecovery) clearRecovery.onclick = () => {
+    state.teamRecovery = [];
+    render();
+  };
+  const clearTemp = document.querySelector("[data-team-clear-temp]");
+  if (clearTemp) clearTemp.onclick = () => {
+    state.teamTempPassword = "";
+    render();
+  };
+  const passwordForm = document.querySelector("#team-password-form");
+  if (passwordForm) passwordForm.onsubmit = (event) => {
+    event.preventDefault();
+    const form = new FormData(passwordForm);
+    changeMyPassword(String(form.get("currentPassword") || ""), String(form.get("newPassword") || ""));
+  };
+  document.querySelectorAll("[data-team-session-revoke]").forEach((element) => {
+    element.onclick = () => revokeTeamSession(element.dataset.teamSessionRevoke);
+  });
+  const revokeOthers = document.querySelector("[data-team-revoke-others]");
+  if (revokeOthers) revokeOthers.onclick = () => revokeOtherTeamSessions();
+  const operatorForm = document.querySelector("#team-operator-form");
+  if (operatorForm) operatorForm.onsubmit = (event) => {
+    event.preventDefault();
+    const form = new FormData(operatorForm);
+    createTeamOperator(
+      String(form.get("email") || "").trim(),
+      String(form.get("password") || ""),
+      String(form.get("role") || "operator"),
+    );
+  };
+  document.querySelectorAll("[data-team-operator-toggle]").forEach((element) => {
+    element.onclick = () =>
+      toggleTeamOperator(element.dataset.teamOperatorToggle, element.dataset.active !== "1");
+  });
+  document.querySelectorAll("[data-team-operator-reset]").forEach((element) => {
+    element.onclick = () => resetTeamOperator(element.dataset.teamOperatorReset);
+  });
+  document.querySelectorAll("[data-team-operator-role]").forEach((element) => {
+    element.onclick = () => changeTeamOperatorRole(element.dataset.teamOperatorRole, element.dataset.role);
+  });
+  const profileForm = document.querySelector("#profile-form");
+  if (profileForm) profileForm.onsubmit = (event) => {
+    event.preventDefault();
+    saveProfileForm(profileForm);
+  };
+  const emailForm = document.querySelector("#profile-email-form");
+  if (emailForm) emailForm.onsubmit = (event) => {
+    event.preventDefault();
+    saveEmailForm(emailForm);
+  };
+  const prefsForm = document.querySelector("#notif-prefs-form");
+  if (prefsForm) prefsForm.onsubmit = (event) => {
+    event.preventDefault();
+    saveNotificationPrefs(prefsForm);
+  };
+  document.querySelectorAll("[data-notif-read]").forEach((element) => {
+    element.onclick = () => readNotification(element.dataset.notifRead);
+  });
+  const readAll = document.querySelector("[data-notif-read-all]");
+  if (readAll) readAll.onclick = () => readAllNotifications();
+  const kycForm = document.querySelector("#kyc-form");
+  if (kycForm) kycForm.onsubmit = (event) => {
+    event.preventDefault();
+    submitKycForm(kycForm);
+  };
+  const adminTokenForm = document.querySelector("#admin-token-form");
+  if (adminTokenForm) adminTokenForm.onsubmit = (event) => {
+    event.preventDefault();
+    saveAdminToken(adminTokenForm);
+  };
+  document.querySelectorAll("[data-admin-tab]").forEach((element) => {
+    element.onclick = async () => {
+      state.adminTab = element.dataset.adminTab;
+      try {
+        await loadAdmin();
+      } catch (error) {
+        state.error = error.message;
+      }
+      render();
+    };
+  });
+  const adminRefresh = document.querySelector("[data-admin-refresh]");
+  if (adminRefresh) adminRefresh.onclick = async () => {
+    state.error = "";
+    try {
+      await loadAdmin();
+    } catch (error) {
+      state.error = error.message;
+    }
+    render();
+  };
+  const adminLogout = document.querySelector("[data-admin-logout]");
+  if (adminLogout) adminLogout.onclick = () => clearAdminToken();
+  const adminDispatch = document.querySelector("[data-admin-dispatch]");
+  if (adminDispatch) adminDispatch.onclick = () => dispatchOutbox();
+  document.querySelectorAll("[data-kyc-approve]").forEach((element) => {
+    element.onclick = () => reviewKycRow(element.dataset.kycApprove, "approved");
+  });
+  document.querySelectorAll("[data-kyc-reject]").forEach((element) => {
+    element.onclick = () => reviewKycRow(element.dataset.kycReject, "rejected");
+  });
+  document.querySelectorAll("[data-kyc-doc]").forEach((element) => {
+    element.onclick = () => downloadKycDocument(element.dataset.kycDoc);
+  });
+  hydrateShots();
+}
+
+async function onLogin(event) {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  state.error = "";
+  try {
+    const response = await api("/api/v1/auth/login", {
+      method: "POST",
+      body: { email: form.get("email"), password: form.get("password") },
+    });
+    if (response.pending2FAToken) {
+      state.pending = response.pending2FAToken;
+      renderLogin();
+      return;
+    }
+    setToken(response.token);
+    state.pending = "";
+    await loadAll();
+    render();
+  } catch (error) {
+    renderLogin(error.message);
+  }
+}
+
+async function onVerify(event) {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  try {
+    const response = await api("/api/v1/auth/verify-2fa", {
+      method: "POST",
+      body: { pending2FAToken: state.pending, totpCode: form.get("code") },
+    });
+    setToken(response.token);
+    state.pending = "";
+    await loadAll();
+    render();
+  } catch (error) {
+    renderLogin(error.message);
+  }
+}
+
+async function onForgot(event) {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  const email = String(form.get("email") || "").trim().toLowerCase();
+  state.recoverEmail = email;
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/auth/password/forgot", { method: "POST", body: { email } });
+    state.recoverMode = "reset";
+    state.notice = "Si el email existe, mandamos un código de 6 dígitos. Revisá el correo.";
+    renderLogin();
+  } catch (error) {
+    renderLogin(error.message);
+  }
+}
+
+async function onResetPassword(event) {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  const email = String(form.get("email") || "").trim().toLowerCase();
+  state.recoverEmail = email;
+  try {
+    await api("/api/v1/auth/password/reset", {
+      method: "POST",
+      body: { email, code: String(form.get("code") || ""), password: String(form.get("password") || "") },
+    });
+    state.recoverMode = "";
+    state.notice = "Contraseña actualizada. Entrá con la clave nueva.";
+    renderLogin();
+  } catch (error) {
+    renderLogin(error.message);
+  }
+}
+
+async function onConnect(event) {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  state.error = "";
+  state.notice = "";
+  try {
+    const response = await api("/api/v1/binance-accounts/connect", {
+      method: "POST",
+      body: {
+        exchange: form.get("exchange"),
+        name: form.get("name"),
+        username: form.get("username"),
+        currency: form.get("currency"),
+        apiKey: form.get("apiKey"),
+        apiSecret: form.get("apiSecret"),
+      },
+    });
+    await loadAll();
+    state.notice = "Cuenta conectada: " + (response.data && response.data.accountId || "");
+    state.view = "binance";
+    render();
+  } catch (error) {
+    state.error = error.message;
+    state.view = "binance";
+    render();
+  }
+}
+
+async function openAccount(id) {
+  state.selected = id;
+  state.view = "account";
+  state.error = "";
+  state.notice = "";
+  try {
+    await loadOrders(id);
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function selectOrders(id) {
+  state.selected = id;
+  try {
+    await loadOrders(id);
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function refreshPermissions(id) {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/binance-accounts/" + encodeURIComponent(id) + "/key-permissions/refresh", { method: "POST", body: {} });
+    await loadAll();
+    state.notice = "Permisos actualizados.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function pollAccount(id) {
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/binance-accounts/" + encodeURIComponent(id) + "/poll", { method: "POST", body: {} });
+    await loadAll();
+    await loadOrders(id);
+    state.notice = "Órdenes actualizadas.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function deactivateAccount(id) {
+  if (!window.confirm("¿Desactivar esta cuenta? El poller deja de leerla.")) return;
+  state.error = "";
+  state.notice = "";
+  try {
+    await api("/api/v1/binance-accounts/" + encodeURIComponent(id), { method: "DELETE" });
+    state.selected = null;
+    state.orders = [];
+    await loadAll();
+    state.view = "binance";
+    state.notice = "Cuenta desactivada.";
+  } catch (error) {
+    state.error = error.message;
+  }
+  render();
+}
+
+async function boot() {
+  if (!state.token) {
+    renderLogin();
+    return;
+  }
+  try {
+    await loadAll();
+    render();
+  } catch (error) {
+    state.token = "";
+    localStorage.removeItem("s5.panel.token");
+    renderLogin(error.message);
+  }
+}
+
+boot();
+</script>
+</body>
+</html>

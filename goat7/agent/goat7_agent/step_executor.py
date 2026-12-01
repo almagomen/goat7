@@ -1,0 +1,53 @@
+"""Alias del motor de primitivas con el nombre del contrato original (`step_executor`)."""
+
+from __future__ import annotations
+
+from .executor import (
+    CAPTURE_MAX_B64,
+    CAPTURE_MAX_ITEMS,
+    CAPTURE_SETTLE_S,
+    MUTATING_OPS,
+    REDACTED,
+    attach_failure_shot,
+    capture_format,
+    capture_screen,
+    capture_failure_shot,
+    diagnose_notices,
+    dump_screen,
+    dump_scrubbed,
+    execute_step,
+    match_notice,
+    olvidar_secretos,
+    registrar_secreto,
+    scrub_credentials,
+    scrub_credentials_html,
+    scrub_credentials_xml,
+    scrub_trace,
+    value_after,
+    value_in_desc,
+)
+
+__all__ = [
+    "CAPTURE_MAX_B64",
+    "CAPTURE_MAX_ITEMS",
+    "CAPTURE_SETTLE_S",
+    "MUTATING_OPS",
+    "REDACTED",
+    "attach_failure_shot",
+    "capture_format",
+    "capture_screen",
+    "capture_failure_shot",
+    "diagnose_notices",
+    "dump_screen",
+    "dump_scrubbed",
+    "execute_step",
+    "match_notice",
+    "olvidar_secretos",
+    "registrar_secreto",
+    "scrub_credentials",
+    "scrub_credentials_html",
+    "scrub_credentials_xml",
+    "scrub_trace",
+    "value_after",
+    "value_in_desc",
+]
