@@ -7,7 +7,7 @@ import type { IncomingMessage } from "node:http";
 import { validateProductionConfig } from "./config.ts";
 import { corsHeaders, resolveCorsOrigin } from "./http-security.ts";
 import { AdError, validateSellInventory } from "./ads.ts";
-import { openDb, newId, nowIso, one, run } from "./db.ts";
+import { openDb, closeDb, newId, nowIso, one, run } from "./db.ts";
 import { Orchestrator, type Transport } from "./orchestrator.ts";
 import { EVENTS } from "./protocol.ts";
 import {
@@ -174,7 +174,8 @@ test("Orchestrator persists offline_since in SQLite across restart and requires 
     );
     assert.equal(stateAfter, undefined);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    closeDb();
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   }
 });
 

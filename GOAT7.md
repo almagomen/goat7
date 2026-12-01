@@ -73,8 +73,10 @@ UI, secretos locales, confirmación irreversible, comprobante, recon y updates).
 **Estado real hoy:** la infraestructura está endurecida (arranque seguro en producción, CORS por
 allowlist, tokens del panel solo en memoria, caídas persistidas en SQLite migración 20, guarda de
 saldo en anuncios `SELL`, verificación de metadatos firmados con ECDSA P-256, consumidor de colas
-`queue_worker.py` en el agente) y lista para desplegarse en Oracle Cloud Free Tier por IP pública
-(`129.80.85.177`), con migración posterior en un comando a dominio + HTTPS (`switch-domain.sh`).
+`queue_worker.py` en el agente) y **ya desplegada** en Oracle Cloud Free Tier por IP pública
+(`129.80.85.177`, migración 20, health OK), con migración posterior en un comando a dominio +
+HTTPS (`switch-domain.sh`). Hay **129.01175551 USDT** libres en Spot; el borrador de 10 USDT sigue
+sin publicar a la espera de decidir si la primera venta se opera desde el demo local o desde Oracle.
 
 ---
 
@@ -993,16 +995,17 @@ Convenciones:
 
 ## 7. Estado actual del demo
 
-Fecha de corte: **2026-12-01 05:30 UTC**.
+Fecha de corte: **2026-12-01 21:05 UTC**.
 
 ### 7.1 Servicios
 
 ```text
-Panel       http://127.0.0.1:8787/panel  (también /app)
+Local       http://127.0.0.1:8787/panel  (también /app)
 Usuario     demo@goat7.local / demo1234
 2FA demo    000000
-DB          goat7/data/demo/goat7.db
-Health      ok, migración 19, devicesOnline 0
+DB local    goat7/data/demo/goat7.db
+Health      ok, migración 20, devicesOnline 0
+Oracle      http://129.80.85.177/app  (health ok, migración 20)
 ```
 
 ### 7.2 Binance
@@ -1020,14 +1023,14 @@ Egress       WARP; 104.28.203.220 para Binance, 104.28.203.222 para Cloudflare
 Whitelist    ambas IPs cargadas en la key
 ```
 
-Saldo al último chequeo:
+Saldo al último chequeo (2026-12-01 21:05 UTC):
 
 ```text
-Spot USDT     0.00233962
+Spot USDT     129.01175551
 Funding USDT  0
 ```
 
-No alcanza para publicar una venta real de 10 USDT.
+Alcanza para publicar la venta de 10 USDT y dejar margen. La guarda de saldo se evalúa al publicar.
 
 ### 7.3 Banco e integración
 
@@ -1079,17 +1082,19 @@ teléfono está desconectado.
 
 - Último `adb devices`: vacío.
 - `devicesOnline=0`.
-- El agente corre desde `~\GOAT7-Clone`, conectado al WS, con el refresh token migrado y las
-  credenciales BDV visibles en el llavero (`GOAT7-Credenciales-Device`). Anuncia 0 teléfonos
-  porque no hay ninguno conectado.
+- El agente está detenido ahora (se cerró al terminar la sesión). Al arrancarlo usa
+  `~\GOAT7-Clone`, el refresh token migrado y las credenciales BDV visibles en el llavero
+  (`GOAT7-Credenciales-Device`). Anunciará 0 teléfonos hasta conectar el USB.
 - Para la venta de mañana el teléfono no es obligatorio; para compras y automatización bancaria, sí.
 
 ### 7.7 Mensajes y chat
 
 - 8 plantillas creadas y habilitadas.
 - `CHAT_BRIDGE_URL`/`CHAT_BRIDGE_TOKEN` vacíos.
-- El agente no consume `chat/pending` ni `order-actions/pending`.
-- Resultado: los mensajes automáticos y las acciones manuales quedan en cola; no se ejecutan.
+- `queue_worker.py` drena colas si `SILVER_ENABLE_QUEUE_CONSUMER=1`, pero todavía no tiene
+  handlers concretos: falla cerrado y no envía chat ni pulsa Marcar pagado/Liberar.
+- Resultado: los mensajes automáticos y las acciones manuales quedan en cola; se hacen a mano
+  desde Binance.
 
 ### 7.8 KYC, billing y otros
 
@@ -1135,10 +1140,10 @@ teléfono está desconectado.
 
 | # | Falta | Por qué | Próximo paso |
 |---|---|---|---|
-| 1 | Abrir TCP `80` y `443` en OCI VCN Security List y ejecutar `setup-oracle.sh` | deja servidor, Caddy, backups y claves P-256 vivos en `129.80.85.177` | seguir §10.5 y confirmar `http://129.80.85.177/health` |
+| 1 | ~~Abrir TCP 80/443 y ejecutar `setup-oracle.sh`~~ **hecho** | servidor, Caddy, backups y claves P-256 vivos en `129.80.85.177` (migración 20) | verificar tras reinicios y revisar `journalctl -u goat7` |
 | 2 | Confirmar IP reservada + whitelist `129.80.85.177` en Binance | sin IP fija whitelisted Binance devuelve `-2015` | OCI Reserved Public IP + Binance API Key (lectura+Spot, sin retiros) |
 | 3 | Copiar `/etc/goat7/agent-keys.ps1` al PC Windows y conectar teléfono | habilita `SILVER_ORDER_ENFORCE=1` y verificación de updates | `. .\agent-keys.ps1` → `python -m goat7_agent` + USB/ADB |
-| 4 | Saldo Spot ≥ 12 USDT y publicar primer anuncio real | valida Agent SAPI de escritura + guarda de saldo | fondear y `POST /api/v1/ads/:id/publish` |
+| 4 | ~~Saldo Spot ≥ 12 USDT~~ **hecho** (129.01175551) y publicar primer anuncio real | valida Agent SAPI de escritura + guarda de saldo | conectar la key en Oracle y `POST /api/v1/ads/:id/publish` |
 | 5 | Contraparte real para venta de prueba | valida ciclo `TRADING → PAID → COMPLETED` | prueba real controlada con tercero |
 | 6 | Asignar dominio + HTTPS antes de operar volumen real | cifra credenciales/sesiones y habilita `wss://` | registro `A` → `sudo /opt/goat7/deploy/oracle/switch-domain.sh <dominio>` |
 

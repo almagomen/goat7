@@ -1,0 +1,5 @@
+# Los scripts de shell se ejecutan en Linux: siempre LF.
+*.sh text eol=lf
+# Los lanzadores de Windows necesitan CRLF.
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

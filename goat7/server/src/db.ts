@@ -729,6 +729,16 @@ export function db(): DatabaseSync {
   return instance ?? openDb();
 }
 
+/** Cierra la conexión singleton. Necesario en Windows para poder borrar el archivo. */
+export function closeDb(): void {
+  if (!instance) return;
+  try {
+    instance.close();
+  } finally {
+    instance = null;
+  }
+}
+
 export function all<T = Row>(sql: string, ...params: Param[]): T[] {
   return db().prepare(sql).all(...params) as T[];
 }
