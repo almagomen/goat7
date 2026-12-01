@@ -12,6 +12,10 @@
 > `goat7/docs/MANUAL.md` (operación paso a paso), `goat7/docs/DEPLOY.md` (despliegue),
 > `goat7/server/README.md` (detalle del micro), `goat7/agent/README.md` (detalle del agente),
 > `goat7/docs/CAPTURA-PANEL-VENDOR.md` (rutas y contratos del panel del vendor).
+>
+> **Repositorio:** `https://github.com/almagomen/goat7.git` (rama `main`). Commit inicial
+> `e197409`. El binario del vendor, el decompilado, los HAR, la base de datos, los backups y los
+> entornos virtuales quedan fuera del repo por `.gitignore`.
 
 ---
 
