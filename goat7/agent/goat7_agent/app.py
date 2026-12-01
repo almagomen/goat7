@@ -62,20 +62,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--version",
         action="version",
-        version=os.environ.get("SILVER_AGENT_VERSION", DEFAULT_VERSION),
+        version=os.environ.get("GOAT7_AGENT_VERSION", DEFAULT_VERSION),
     )
     parser.add_argument("--verbose", action="store_true", help="logging DEBUG")
-    parser.add_argument("--ws-url", help="pisa SILVER_WS_URL (ws://... o wss://...)")
-    parser.add_argument("--panel-url", help="pisa SILVER_PANEL_URL (http://... o https://...)")
-    parser.add_argument("--home", help="pisa SILVER_HOME (carpeta de estado del agente)")
+    parser.add_argument("--ws-url", help="pisa GOAT7_WS_URL (ws://... o wss://...)")
+    parser.add_argument("--panel-url", help="pisa GOAT7_PANEL_URL (http://... o https://...)")
+    parser.add_argument("--home", help="pisa GOAT7_HOME (carpeta de estado del agente)")
     args = parser.parse_args(argv)
 
     if args.ws_url:
-        os.environ["SILVER_WS_URL"] = args.ws_url
+        os.environ["GOAT7_WS_URL"] = args.ws_url
     if args.panel_url:
-        os.environ["SILVER_PANEL_URL"] = args.panel_url
+        os.environ["GOAT7_PANEL_URL"] = args.panel_url
     if args.home:
-        os.environ["SILVER_HOME"] = str(Path(args.home).expanduser())
+        os.environ["GOAT7_HOME"] = str(Path(args.home).expanduser())
 
     from . import config
     from .ui import MainWindow

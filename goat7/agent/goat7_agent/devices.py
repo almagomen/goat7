@@ -28,7 +28,7 @@ EMULATOR_HINTS = ("generic", "sdk", "emulator", "virtualbox", "bluestacks", "vbo
 
 
 def find_adb() -> str | None:
-    override = os.environ.get("SILVER_ADB") or os.environ.get("ADB")
+    override = os.environ.get("GOAT7_ADB") or os.environ.get("ADB")
     if override and Path(override).exists():
         return override
     found = shutil.which("adb")

@@ -1,7 +1,7 @@
 /**
  * Generación y verificación de pares de claves ECDSA P-256 (SECP256R1) para:
- *   1. Firma de órdenes de pago (`ORDER_SIGNING_KEY` -> `SILVER_ORDER_PUBKEY`)
- *   2. Firma de manifiestos de actualización (`UPDATE_SIGNING_KEY` -> `SILVER_UPDATE_PUBKEY`)
+ *   1. Firma de órdenes de pago (`ORDER_SIGNING_KEY` -> `GOAT7_ORDER_PUBKEY`)
+ *   2. Firma de manifiestos de actualización (`UPDATE_SIGNING_KEY` -> `GOAT7_UPDATE_PUBKEY`)
  *
  * Ambos contratos usan ECDSA P-256 + SHA-256 (DER en base64), compartidos con el agente Python
  * (`order_signature.py` y `updater.py`). Las claves se codifican como PEM en base64 de una sola

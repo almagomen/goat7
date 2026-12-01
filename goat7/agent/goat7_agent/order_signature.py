@@ -1,7 +1,7 @@
 """Firma de orden (fase 1b). Verifica ECDSA P-256 sobre la cadena canonica.
 
 Sin clave publica configurada el chequeo es tolerante (solo log): el servidor clon no firma por
-defecto. Con `SILVER_ORDER_PUBKEY` (PEM) y `SILVER_ORDER_ENFORCE=1` un pago sin firma valida no
+defecto. Con `GOAT7_ORDER_PUBKEY` (PEM) y `GOAT7_ORDER_ENFORCE=1` un pago sin firma valida no
 cruza el gate.
 """
 
@@ -16,9 +16,9 @@ from typing import Any
 
 log = logging.getLogger("goat7.order_sig")
 
-PUBKEY_PEM = os.environ.get("SILVER_ORDER_PUBKEY", "")
-ENFORCE = os.environ.get("SILVER_ORDER_ENFORCE", "").strip().lower() in {"1", "true", "yes", "on"}
-MAX_AGE_S = int(os.environ.get("SILVER_ORDER_MAX_AGE_S", "300"))
+PUBKEY_PEM = os.environ.get("GOAT7_ORDER_PUBKEY", "")
+ENFORCE = os.environ.get("GOAT7_ORDER_ENFORCE", "").strip().lower() in {"1", "true", "yes", "on"}
+MAX_AGE_S = int(os.environ.get("GOAT7_ORDER_MAX_AGE_S", "300"))
 FUTURE_SKEW_S = 60
 
 

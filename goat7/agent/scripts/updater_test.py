@@ -1,8 +1,8 @@
 """Camino completo del updater: manifiesto firmado, hash, anti-downgrade y descarga.
 
 Requiere el micro con `UPDATE_SIGNING_KEY` y `UPDATE_DIR` configurados, y estas variables:
-  SILVER_UPDATE_URL      (default http://127.0.0.1:8799/updates/latest.json)
-  SILVER_UPDATE_PUBKEY   PEM en base64 de la clave publica del updater
+  GOAT7_UPDATE_URL      (default http://127.0.0.1:8799/updates/latest.json)
+  GOAT7_UPDATE_PUBKEY   PEM en base64 de la clave publica del updater
   UPDATE_DIR             mismo directorio que usa el micro para publicar
   ADMIN_TOKEN            (default dev-admin-token)
 
@@ -20,10 +20,10 @@ import traceback
 import urllib.request
 from pathlib import Path
 
-if not os.environ.get("SILVER_HOME"):
-    os.environ["SILVER_HOME"] = tempfile.mkdtemp(prefix="goat7-upd-home-")
-os.environ.setdefault("SILVER_UPDATE_URL", "http://127.0.0.1:8799/updates/latest.json")
-os.environ.setdefault("SILVER_BUILT_AT", "2026-11-01T00:00:00Z")
+if not os.environ.get("GOAT7_HOME"):
+    os.environ["GOAT7_HOME"] = tempfile.mkdtemp(prefix="goat7-upd-home-")
+os.environ.setdefault("GOAT7_UPDATE_URL", "http://127.0.0.1:8799/updates/latest.json")
+os.environ.setdefault("GOAT7_BUILT_AT", "2026-11-01T00:00:00Z")
 
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1]))

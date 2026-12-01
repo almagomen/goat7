@@ -40,9 +40,9 @@ Reglas que no se negocian:
   no relajes eso para "hacerlo funcionar".
 - No inventes endpoints de Binance. Usá los caminos documentados en este archivo o verificá con
   una key real antes de escribir código.
-- `SILVER_*` (variables del agente), `com.silver5.fakebank` (APK de prueba) y
-  `web.silver5.local` (riel web de prueba) se conservan por compatibilidad. El producto se llama
-  GOAT7; esos nombres son legado técnico. El llavero ya usa prefijo `GOAT7-`.
+- Las variables del agente son `GOAT7_*`; `com.silver5.fakebank` (APK de prueba) y
+  `web.silver5.local` (riel web de prueba) quedan como legado técnico y compatibilidad. El llavero
+  usa prefijo `GOAT7-`.
 - Antes de cerrar un cambio:
   - `npm --prefix goat7/server run typecheck`
   - `npx --yes tsx --test goat7/server/src/security.test.ts`
@@ -610,7 +610,7 @@ Variables: `{orderNumber}`, `{counterparty}`, `{cryptoAmount}`, `{asset}`, `{fia
 - Sin puente: cola para el agente (`GET /api/v1/agent/order-actions/pending` +
   `POST .../:id/result`).
 - **Consumidor en el agente (`queue_worker.py`)**: implementado con `AgentQueueWorker` +
-  `QueueHandlers` (opt-in vía `SILVER_ENABLE_QUEUE_CONSUMER=1`, polling cada `SILVER_QUEUE_POLL_S`).
+  `QueueHandlers` (opt-in vía `GOAT7_ENABLE_QUEUE_CONSUMER=1`, polling cada `GOAT7_QUEUE_POLL_S`).
   Falla cerrado si no hay handler registrado para chat/órdenes/anuncios (pendiente conectar los
   handlers concretos de Playwright sobre Binance web si se quiere automatizar chat/marcar pagado).
 
@@ -661,13 +661,13 @@ Variables: `{orderNumber}`, `{counterparty}`, `{cryptoAmount}`, `{asset}`, `{fia
 El sistema usa **dos pares independientes** de claves ECDSA P-256 generados automáticamente por
 `provision-keys.sh` (o `scripts/gen-signing-keys.ts`) en el servidor:
 
-1. **Firma de órdenes (`ORDER_SIGNING_KEY` → `SILVER_ORDER_PUBKEY` + `SILVER_ORDER_ENFORCE=1`)**:
+1. **Firma de órdenes (`ORDER_SIGNING_KEY` → `GOAT7_ORDER_PUBKEY` + `GOAT7_ORDER_ENFORCE=1`)**:
    `orchestrator.ts` firma la cadena canónica
    `v1|externalId|amount|currency|destinationAccount|destinationBankCode|executionRail|signedAt`
    y adjunta `orderSignature` + `orderMeta` en cada `step.execute` de confirm. `order_signature.py`
    valida la firma P-256, la vigencia (`MAX_AGE_S`) y cruza `canonical` contra `orderMeta`
    (`canonical_mismatch` si difiere). Acepta PEM directo o PEM en base64 de una sola línea.
-2. **Firma de actualizaciones (`UPDATE_SIGNING_KEY` → `UPDATE_PUBLIC_KEY` / `SILVER_UPDATE_PUBKEY`)**:
+2. **Firma de actualizaciones (`UPDATE_SIGNING_KEY` → `UPDATE_PUBLIC_KEY` / `GOAT7_UPDATE_PUBKEY`)**:
    `POST /admin/updates/sign` calcula SHA-256/tamaño del artefacto en `UPDATE_DIR/artifacts/`,
    genera `latest.json` y firma los bytes exactos en `latest.json.sig`. `updater.py` verifica
    firma P-256, hash y anti-downgrade antes de descargar o intercambiar ejecutables.
@@ -695,7 +695,7 @@ cryptography, pyotp, Pillow.
 **Transporte, colas y sesión**
 
 - `ws_client.py`: handshake, reconexión con backoff, ping/pong, cola de salida.
-- `queue_worker.py`: `AgentQueueWorker` + `QueueHandlers` (opt-in `SILVER_ENABLE_QUEUE_CONSUMER=1`)
+- `queue_worker.py`: `AgentQueueWorker` + `QueueHandlers` (opt-in `GOAT7_ENABLE_QUEUE_CONSUMER=1`)
   para consumir `/api/v1/agent/chat/pending`, `/order-actions/pending` y `/ad-actions/pending`.
 - `auth.py`: login, 2FA, tokens, refresh, OAuth desktop PKCE.
 - `protocol.py`: nombres de eventos y constructores.
@@ -738,7 +738,7 @@ cryptography, pyotp, Pillow.
 3. `dryRun` corta antes de mutar.
 4. `abortIfPresent` antes de la guarda.
 5. `requireReceiptId` falla cerrado.
-6. Orden firmada ECDSA P-256 + `orderMeta` si `SILVER_ORDER_ENFORCE=1`.
+6. Orden firmada ECDSA P-256 + `orderMeta` si `GOAT7_ORDER_ENFORCE=1`.
 7. Updates firmados ECDSA P-256 + SHA-256 + anti-downgrade.
 8. Sin teléfono/Chrome/credencial: falla cerrado.
 9. Cola retenida no se ejecuta sin confirmación (persistida en SQLite tras reinicios).
@@ -973,23 +973,23 @@ Convenciones:
 
 | Variable | Uso |
 |---|---|
-| `SILVER_WS_URL` | URL del WS (`ws://<IP>/device-agent` o `wss://<DOMINIO>/device-agent`) |
-| `SILVER_PANEL_URL` | URL del panel para soporte/autorización |
-| `SILVER_HOME` | carpeta de estado local y guarda de envíos |
-| `SILVER_ADB` | ruta de `adb` |
-| `SILVER_AGENT_VERSION` | versión anunciada |
-| `SILVER_BUILD_SHA` | build anunciado |
-| `SILVER_BUILT_AT` | fecha de build |
-| `SILVER_AGENT_OS` | SO |
-| `SILVER_ORDER_ENFORCE` | `1` exige orden firmada ECDSA P-256 + `orderMeta` |
-| `SILVER_ORDER_PUBKEY` | clave pública P-256 de órdenes (PEM o base64 de una sola línea) |
-| `SILVER_ORDER_MAX_AGE_S` | edad máxima de la firma (default `300` s) |
-| `SILVER_RECON_*` | límites de recon |
-| `SILVER_UPDATE_URL` | manifiesto (`<PANEL_URL>/updates/latest.json`) |
-| `SILVER_UPDATE_PUBKEY` | clave pública P-256 de updates (PEM o base64) |
-| `SILVER_UPDATE_INTERVAL_S` | intervalo de consulta (default `21600` s) |
-| `SILVER_ENABLE_QUEUE_CONSUMER` | `1` activa `AgentQueueWorker` (chat/órdenes/anuncios) |
-| `SILVER_QUEUE_POLL_S` | intervalo de polling de colas del agente (default `15` s) |
+| `GOAT7_WS_URL` | URL del WS (`ws://<IP>/device-agent` o `wss://<DOMINIO>/device-agent`) |
+| `GOAT7_PANEL_URL` | URL del panel para soporte/autorización |
+| `GOAT7_HOME` | carpeta de estado local y guarda de envíos |
+| `GOAT7_ADB` | ruta de `adb` |
+| `GOAT7_AGENT_VERSION` | versión anunciada |
+| `GOAT7_BUILD_SHA` | build anunciado |
+| `GOAT7_BUILT_AT` | fecha de build |
+| `GOAT7_AGENT_OS` | SO |
+| `GOAT7_ORDER_ENFORCE` | `1` exige orden firmada ECDSA P-256 + `orderMeta` |
+| `GOAT7_ORDER_PUBKEY` | clave pública P-256 de órdenes (PEM o base64 de una sola línea) |
+| `GOAT7_ORDER_MAX_AGE_S` | edad máxima de la firma (default `300` s) |
+| `GOAT7_RECON_*` | límites de recon |
+| `GOAT7_UPDATE_URL` | manifiesto (`<PANEL_URL>/updates/latest.json`) |
+| `GOAT7_UPDATE_PUBKEY` | clave pública P-256 de updates (PEM o base64) |
+| `GOAT7_UPDATE_INTERVAL_S` | intervalo de consulta (default `21600` s) |
+| `GOAT7_ENABLE_QUEUE_CONSUMER` | `1` activa `AgentQueueWorker` (chat/órdenes/anuncios) |
+| `GOAT7_QUEUE_POLL_S` | intervalo de polling de colas del agente (default `15` s) |
 
 ---
 
@@ -1091,7 +1091,7 @@ teléfono está desconectado.
 
 - 8 plantillas creadas y habilitadas.
 - `CHAT_BRIDGE_URL`/`CHAT_BRIDGE_TOKEN` vacíos.
-- `queue_worker.py` drena colas si `SILVER_ENABLE_QUEUE_CONSUMER=1`, pero todavía no tiene
+- `queue_worker.py` drena colas si `GOAT7_ENABLE_QUEUE_CONSUMER=1`, pero todavía no tiene
   handlers concretos: falla cerrado y no envía chat ni pulsa Marcar pagado/Liberar.
 - Resultado: los mensajes automáticos y las acciones manuales quedan en cola; se hacen a mano
   desde Binance.
@@ -1124,7 +1124,7 @@ teléfono está desconectado.
   cross-check de `orderMeta` en `verify_order`, soporte de PEM base64 de una sola línea y
   exportación automática de claves públicas en `/etc/goat7/agent-keys.ps1`.
 - **Consumidor de colas en el agente** (`queue_worker.py`): infraestructura lista y probada
-  (`SILVER_ENABLE_QUEUE_CONSUMER=1`) fallando cerrado hasta conectar handlers concretos.
+  (`GOAT7_ENABLE_QUEUE_CONSUMER=1`) fallando cerrado hasta conectar handlers concretos.
 - **Suite Oracle Cloud Free Tier** (`goat7/deploy/oracle/`): adaptada a la instancia real del
   operador (Ubuntu 24.04.4 LTS x86_64, 954 MiB RAM + 1.5 GiB swap/zram, Tailscale `ts-input`,
   puerto `25565`, `iptables` dinámico antes de `REJECT`, modo IP inicial sin HSTS y migración a
@@ -1142,7 +1142,7 @@ teléfono está desconectado.
 |---|---|---|---|
 | 1 | ~~Abrir TCP 80/443 y ejecutar `setup-oracle.sh`~~ **hecho** | servidor, Caddy, backups y claves P-256 vivos en `129.80.85.177` (migración 20) | verificar tras reinicios y revisar `journalctl -u goat7` |
 | 2 | Confirmar IP reservada + whitelist `129.80.85.177` en Binance | sin IP fija whitelisted Binance devuelve `-2015` | OCI Reserved Public IP + Binance API Key (lectura+Spot, sin retiros) |
-| 3 | Copiar `/etc/goat7/agent-keys.ps1` al PC Windows y conectar teléfono | habilita `SILVER_ORDER_ENFORCE=1` y verificación de updates | `. .\agent-keys.ps1` → `python -m goat7_agent` + USB/ADB |
+| 3 | Copiar `/etc/goat7/agent-keys.ps1` al PC Windows y conectar teléfono | habilita `GOAT7_ORDER_ENFORCE=1` y verificación de updates | `. .\agent-keys.ps1` → `python -m goat7_agent` + USB/ADB |
 | 4 | ~~Saldo Spot ≥ 12 USDT~~ **hecho** (129.01175551) y publicar primer anuncio real | valida Agent SAPI de escritura + guarda de saldo | conectar la key en Oracle y `POST /api/v1/ads/:id/publish` |
 | 5 | Contraparte real para venta de prueba | valida ciclo `TRADING → PAID → COMPLETED` | prueba real controlada con tercero |
 | 6 | Asignar dominio + HTTPS antes de operar volumen real | cifra credenciales/sesiones y habilita `wss://` | registro `A` → `sudo /opt/goat7/deploy/oracle/switch-domain.sh <dominio>` |
@@ -1258,7 +1258,7 @@ Incluye DB, KYC, recon, updates y la clave maestra. Guardar fuera del repo.
 
 - Servidor: stdout del proceso o `goat7/data/demo/panel.out.log`/`panel.err.log`.
 - Agente: `C:\Users\almag\GOAT7-Clone\logs\agent.log` o el log rotativo configurado por
-  `SILVER_HOME`.
+  `GOAT7_HOME`.
 - Binance: `binance_accounts.last_error`, `binance_order_events`, auditoría.
 
 ### 10.4 Errores típicos
@@ -1368,7 +1368,8 @@ sudo systemctl start goat7
 - No publicar un anuncio `SELL` sin saldo disponible (guarda activa `AD_INSUFFICIENT_BALANCE`).
 - No usar CORS `*` ni guardar tokens del panel en `localStorage`.
 - No borrar tokens de refresh si el guardado no coincide con el que falló.
-- No tocar `SILVER_*`, `com.silver5.fakebank` ni `web.silver5.local`.
+- No renombrar `com.silver5.fakebank` ni `web.silver5.local`; las variables del agente ya son
+  `GOAT7_*`.
 - No meter secretos ni claves privadas en el repo.
 
 ### 11.3 Pruebas

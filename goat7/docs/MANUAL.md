@@ -805,7 +805,7 @@ python -m goat7_agent
 El agente apunta a `ws://127.0.0.1:8787/device-agent`. Si usas otro puerto:
 
 ```powershell
-$env:SILVER_WS_URL="ws://127.0.0.1:8799/device-agent"
+$env:GOAT7_WS_URL="ws://127.0.0.1:8799/device-agent"
 python -m goat7_agent
 ```
 

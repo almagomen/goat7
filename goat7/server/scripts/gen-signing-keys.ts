@@ -1,7 +1,7 @@
 /**
  * Generador CLI de pares de claves ECDSA P-256 para GOAT7:
- *   - ORDER_SIGNING_KEY / SILVER_ORDER_PUBKEY  (firma de órdenes)
- *   - UPDATE_SIGNING_KEY / UPDATE_PUBLIC_KEY / SILVER_UPDATE_PUBKEY (firma de updates)
+ *   - ORDER_SIGNING_KEY / GOAT7_ORDER_PUBKEY  (firma de órdenes)
+ *   - UPDATE_SIGNING_KEY / UPDATE_PUBLIC_KEY / GOAT7_UPDATE_PUBKEY (firma de updates)
  *
  * Uso:
  *   node --experimental-strip-types scripts/gen-signing-keys.ts --json
@@ -23,11 +23,11 @@ if (only === "order" || only === "update") {
     console.log(JSON.stringify({ privateB64: pair.privateB64, publicB64: pair.publicB64 }));
   } else if (only === "order") {
     console.log(`ORDER_SIGNING_KEY=${pair.privateB64}`);
-    console.log(`SILVER_ORDER_PUBKEY=${pair.publicB64}`);
+    console.log(`GOAT7_ORDER_PUBKEY=${pair.publicB64}`);
   } else {
     console.log(`UPDATE_SIGNING_KEY=${pair.privateB64}`);
     console.log(`UPDATE_PUBLIC_KEY=${pair.publicB64}`);
-    console.log(`SILVER_UPDATE_PUBKEY=${pair.publicB64}`);
+    console.log(`GOAT7_UPDATE_PUBKEY=${pair.publicB64}`);
   }
   process.exit(0);
 }
@@ -50,6 +50,6 @@ console.log(`UPDATE_SIGNING_KEY=${keys.update.privateB64}`);
 console.log(`UPDATE_PUBLIC_KEY=${keys.update.publicB64}`);
 console.log("");
 console.log("# === AGENTE DE ESCRITORIO (Windows) — SOLO CLAVES PÚBLICAS ===");
-console.log(`SILVER_ORDER_PUBKEY=${keys.order.publicB64}`);
-console.log("SILVER_ORDER_ENFORCE=1");
-console.log(`SILVER_UPDATE_PUBKEY=${keys.update.publicB64}`);
+console.log(`GOAT7_ORDER_PUBKEY=${keys.order.publicB64}`);
+console.log("GOAT7_ORDER_ENFORCE=1");
+console.log(`GOAT7_UPDATE_PUBKEY=${keys.update.publicB64}`);

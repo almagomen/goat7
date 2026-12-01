@@ -237,7 +237,7 @@ class _CallbackHandler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         params = parse_qs(parsed.query)
-        store = getattr(self.server, "silver_store", None)
+        store = getattr(self.server, "goat7_store", None)
         if isinstance(store, dict):
             store["code"] = (params.get("code") or [""])[0]
             store["state"] = (params.get("state") or [""])[0]
@@ -248,7 +248,7 @@ class _CallbackHandler(BaseHTTPRequestHandler):
         self.send_header("content-length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
-        event = getattr(self.server, "silver_event", None)
+        event = getattr(self.server, "goat7_event", None)
         if event is not None:
             event.set()
 
@@ -262,14 +262,14 @@ def desktop_pkce_login(
     authorize_path: str | None = None,
 ) -> TokenPair | None:
     panel = panel_url or config.PANEL_URL
-    path = authorize_path or os.environ.get("SILVER_AUTHORIZE_PATH", "/oauth/authorize")
+    path = authorize_path or os.environ.get("GOAT7_AUTHORIZE_PATH", "/oauth/authorize")
     verifier = b64url(secrets.token_bytes(32))
     challenge = b64url(hashlib.sha256(verifier.encode("ascii")).digest())
     state = b64url(secrets.token_bytes(16))
 
     server = HTTPServer(("127.0.0.1", 0), _CallbackHandler)
-    server.silver_store = {}  # type: ignore[attr-defined]
-    server.silver_event = threading.Event()  # type: ignore[attr-defined]
+    server.goat7_store = {}  # type: ignore[attr-defined]
+    server.goat7_event = threading.Event()  # type: ignore[attr-defined]
     port = server.server_address[1]
     redirect = f"http://127.0.0.1:{port}/callback"
 
@@ -286,10 +286,10 @@ def desktop_pkce_login(
         )
         url = f"{api_base(panel)}{path}?{query}"
         webbrowser.open(url)
-        event = server.silver_event  # type: ignore[attr-defined]
+        event = server.goat7_event  # type: ignore[attr-defined]
         if not event.wait(timeout_s):
             return None
-        store = server.silver_store  # type: ignore[attr-defined]
+        store = server.goat7_store  # type: ignore[attr-defined]
         if store.get("error") or store.get("state") != state or not store.get("code"):
             return None
         data = http_json(

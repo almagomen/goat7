@@ -3,8 +3,8 @@
 # GOAT7 — Generación y sincronización de claves criptográficas ECDSA P-256
 #
 # Configura dos pares independientes ECDSA P-256 (SECP256R1) + SHA-256:
-#   1) Firma de órdenes:  ORDER_SIGNING_KEY (privada en servidor) -> SILVER_ORDER_PUBKEY (agente)
-#   2) Firma de updates:  UPDATE_SIGNING_KEY (privada en servidor) -> UPDATE_PUBLIC_KEY / SILVER_UPDATE_PUBKEY
+#   1) Firma de órdenes:  ORDER_SIGNING_KEY (privada en servidor) -> GOAT7_ORDER_PUBKEY (agente)
+#   2) Firma de updates:  UPDATE_SIGNING_KEY (privada en servidor) -> UPDATE_PUBLIC_KEY / GOAT7_UPDATE_PUBKEY
 #
 # Uso:
 #   sudo /opt/goat7/deploy/oracle/provision-keys.sh              # Crea claves faltantes y reinicia goat7
@@ -160,20 +160,20 @@ cat > "${AGENT_PS1}" <<EOF
 # Este archivo NO contiene claves privadas; podés copiarlo a tu PC y ejecutar:
 #   . .\agent-keys.ps1
 #   python -m goat7_agent
-\$env:SILVER_PANEL_URL = "${PANEL_URL}"
-\$env:SILVER_WS_URL = "${WS_URL}"
-\$env:SILVER_ORDER_PUBKEY = "${ORDER_PUB_B64}"
-\$env:SILVER_ORDER_ENFORCE = "1"
-\$env:SILVER_UPDATE_PUBKEY = "${UPDATE_PUB_B64}"
+\$env:GOAT7_PANEL_URL = "${PANEL_URL}"
+\$env:GOAT7_WS_URL = "${WS_URL}"
+\$env:GOAT7_ORDER_PUBKEY = "${ORDER_PUB_B64}"
+\$env:GOAT7_ORDER_ENFORCE = "1"
+\$env:GOAT7_UPDATE_PUBKEY = "${UPDATE_PUB_B64}"
 EOF
 
 cat > "${AGENT_ENV}" <<EOF
 # GOAT7 — Variables públicas para el agente de escritorio (formato .env)
-SILVER_PANEL_URL=${PANEL_URL}
-SILVER_WS_URL=${WS_URL}
-SILVER_ORDER_PUBKEY=${ORDER_PUB_B64}
-SILVER_ORDER_ENFORCE=1
-SILVER_UPDATE_PUBKEY=${UPDATE_PUB_B64}
+GOAT7_PANEL_URL=${PANEL_URL}
+GOAT7_WS_URL=${WS_URL}
+GOAT7_ORDER_PUBKEY=${ORDER_PUB_B64}
+GOAT7_ORDER_ENFORCE=1
+GOAT7_UPDATE_PUBKEY=${UPDATE_PUB_B64}
 EOF
 
 chmod 644 "${AGENT_PS1}" "${AGENT_ENV}"

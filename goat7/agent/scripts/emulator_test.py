@@ -11,9 +11,9 @@ Requisitos:
 Uso:
   python goat7/agent/scripts/emulator_test.py
 Variables:
-  SILVER_TEST_SERIAL (default emulator-5554)
-  SILVER_WS_URL (default ws://127.0.0.1:8799/device-agent)
-  SILVER_PANEL_URL (default http://127.0.0.1:8799)
+  GOAT7_TEST_SERIAL (default emulator-5554)
+  GOAT7_WS_URL (default ws://127.0.0.1:8799/device-agent)
+  GOAT7_PANEL_URL (default http://127.0.0.1:8799)
 """
 
 from __future__ import annotations
@@ -27,10 +27,10 @@ import time
 import traceback
 from pathlib import Path
 
-if not os.environ.get("SILVER_HOME"):
-    os.environ["SILVER_HOME"] = tempfile.mkdtemp(prefix="goat7-emu-home-")
-os.environ.setdefault("SILVER_WS_URL", "ws://127.0.0.1:8799/device-agent")
-os.environ.setdefault("SILVER_PANEL_URL", "http://127.0.0.1:8799")
+if not os.environ.get("GOAT7_HOME"):
+    os.environ["GOAT7_HOME"] = tempfile.mkdtemp(prefix="goat7-emu-home-")
+os.environ.setdefault("GOAT7_WS_URL", "ws://127.0.0.1:8799/device-agent")
+os.environ.setdefault("GOAT7_PANEL_URL", "http://127.0.0.1:8799")
 
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1]))
@@ -39,7 +39,7 @@ from goat7_agent import config, keyring_store, protocol, secrets_schema, stepped
 from goat7_agent.auth import DeviceAuth, TokenPair, issue_agent_tokens, login_password  # noqa: E402
 from goat7_agent.ws_client import AgentClient  # noqa: E402
 
-SERIAL = os.environ.get("SILVER_TEST_SERIAL", "emulator-5554")
+SERIAL = os.environ.get("GOAT7_TEST_SERIAL", "emulator-5554")
 FP = "EMU-FP-1"
 SESSION = "emusession1"
 RAIL = "DEMO_FAKEBANK"

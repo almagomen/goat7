@@ -11,8 +11,8 @@ Requisitos:
 Uso:
   python goat7/agent/scripts/web_test.py
 Variables:
-  SILVER_WS_URL (default ws://127.0.0.1:8799/device-agent)
-  SILVER_PANEL_URL (default http://127.0.0.1:8799)
+  GOAT7_WS_URL (default ws://127.0.0.1:8799/device-agent)
+  GOAT7_PANEL_URL (default http://127.0.0.1:8799)
   ADMIN_TOKEN (default dev-admin-token)
 """
 
@@ -28,10 +28,10 @@ import traceback
 import urllib.request
 from pathlib import Path
 
-if not os.environ.get("SILVER_HOME"):
-    os.environ["SILVER_HOME"] = tempfile.mkdtemp(prefix="goat7-web-home-")
-os.environ.setdefault("SILVER_WS_URL", "ws://127.0.0.1:8799/device-agent")
-os.environ.setdefault("SILVER_PANEL_URL", "http://127.0.0.1:8799")
+if not os.environ.get("GOAT7_HOME"):
+    os.environ["GOAT7_HOME"] = tempfile.mkdtemp(prefix="goat7-web-home-")
+os.environ.setdefault("GOAT7_WS_URL", "ws://127.0.0.1:8799/device-agent")
+os.environ.setdefault("GOAT7_PANEL_URL", "http://127.0.0.1:8799")
 
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1]))
