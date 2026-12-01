@@ -51,6 +51,13 @@ BACKOFF_MIN_S = 1.0
 BACKOFF_MAX_S = 30.0
 HEARTBEAT_S = 25.0
 STEP_DEFAULT_TIMEOUT_S = 120.0
+QUEUE_CONSUMER_ENABLED = os.environ.get("SILVER_ENABLE_QUEUE_CONSUMER", "").strip().lower() in {
+    "1",
+    "true",
+    "yes",
+    "on",
+}
+QUEUE_POLL_INTERVAL_S = float(os.environ.get("SILVER_QUEUE_POLL_S", "15"))
 
 CAPABILITIES = [
     "payment_2fa",

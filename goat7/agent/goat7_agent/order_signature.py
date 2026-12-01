@@ -8,6 +8,7 @@ cruza el gate.
 from __future__ import annotations
 
 import base64
+import binascii
 import datetime as dt
 import logging
 import os
@@ -15,7 +16,7 @@ from typing import Any
 
 log = logging.getLogger("goat7.order_sig")
 
-PUBKEY_PEM = os.environ.get("SILVER_ORDER_PUBKEY", "").replace("\\n", "\n")
+PUBKEY_PEM = os.environ.get("SILVER_ORDER_PUBKEY", "")
 ENFORCE = os.environ.get("SILVER_ORDER_ENFORCE", "").strip().lower() in {"1", "true", "yes", "on"}
 MAX_AGE_S = int(os.environ.get("SILVER_ORDER_MAX_AGE_S", "300"))
 FUTURE_SKEW_S = 60
@@ -23,6 +24,20 @@ FUTURE_SKEW_S = 60
 
 def enforce_enabled() -> bool:
     return ENFORCE
+
+
+def _decode_pubkey_pem(raw: str | None) -> str:
+    """Acepta PEM directo (con saltos o \\n escapados) o PEM codificado en base64 de una sola línea."""
+    value = str(raw or "").strip().replace("\\n", "\n")
+    if not value:
+        return ""
+    if "-----BEGIN" in value:
+        return value
+    try:
+        decoded = base64.b64decode(value, validate=True).decode("utf-8").strip()
+    except (binascii.Error, UnicodeDecodeError):
+        return ""
+    return decoded if "-----BEGIN" in decoded else ""
 
 
 def _parse_signed_at(value: Any) -> dt.datetime | None:
@@ -57,7 +72,12 @@ def canonical_string(data: dict[str, Any], signed_at: str) -> str:
     return "|".join(fields)
 
 
-def verify_order(envelope: Any) -> tuple[bool, str]:
+def verify_order(
+    envelope: Any,
+    expected: dict[str, Any] | None = None,
+    *,
+    pubkey_pem: str | None = None,
+) -> tuple[bool, str]:
     if not envelope:
         return False, "no_envelope"
     if not isinstance(envelope, dict):
@@ -66,7 +86,8 @@ def verify_order(envelope: Any) -> tuple[bool, str]:
     signed_at_raw = envelope.get("signedAt")
     if not signature:
         return False, "missing_signature"
-    if not PUBKEY_PEM:
+    pem = _decode_pubkey_pem(pubkey_pem if pubkey_pem is not None else PUBKEY_PEM)
+    if not pem:
         return False, "no_public_key"
     signed_at = _parse_signed_at(signed_at_raw)
     if signed_at is None:
@@ -81,13 +102,17 @@ def verify_order(envelope: Any) -> tuple[bool, str]:
     if not canonical:
         data = envelope.get("data") if isinstance(envelope.get("data"), dict) else envelope
         canonical = canonical_string(data, str(signed_at_raw))
+    if isinstance(expected, dict) and expected:
+        expected_canonical = canonical_string(expected, str(signed_at_raw))
+        if canonical != expected_canonical:
+            return False, "canonical_mismatch"
     try:
         from cryptography.exceptions import InvalidSignature
         from cryptography.hazmat.primitives import hashes, serialization
         from cryptography.hazmat.primitives.asymmetric import ec
 
-        key = serialization.load_pem_public_key(PUBKEY_PEM.encode("utf-8"))
-        if not isinstance(key, ec.EllipticCurvePublicKey):
+        key = serialization.load_pem_public_key(pem.encode("utf-8"))
+        if not isinstance(key, ec.EllipticCurvePublicKey) or not isinstance(key.curve, ec.SECP256R1):
             return False, "no_public_key"
         key.verify(
             base64.b64decode(signature),

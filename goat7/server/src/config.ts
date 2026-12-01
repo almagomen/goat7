@@ -13,8 +13,16 @@ function bool(name: string, fallback: boolean): boolean {
 }
 
 export const config = {
+  host: process.env.HOST ?? "127.0.0.1",
   port: num("PORT", 8787),
+  nodeEnv: (process.env.NODE_ENV ?? "development").toLowerCase(),
+  isProduction:
+    (process.env.NODE_ENV ?? "").toLowerCase() === "production" || bool("STRICT_PROD", false),
   panelUrl: process.env.PANEL_URL ?? `http://127.0.0.1:${num("PORT", 8787)}`,
+  corsOrigins: (process.env.CORS_ORIGINS ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean),
   dbPath: process.env.DB_PATH ?? "./data/goat7.db",
   adminToken: process.env.ADMIN_TOKEN ?? "dev-admin-token",
   accessTtlMin: num("ACCESS_TTL_MIN", 60),
@@ -42,6 +50,7 @@ export const config = {
   binancePollMs: num("BINANCE_POLL_MS", 30_000),
   binanceRecvWindow: num("BINANCE_RECV_WINDOW", 5_000),
   binanceAgentSapi: bool("BINANCE_AGENT_SAPI", false),
+  skipBalanceCheck: bool("SKIP_BALANCE_CHECK", false),
   egressIp: process.env.EGRESS_IP ?? "",
   p2pAutomationMs: num("P2P_AUTOMATION_MS", 15_000),
   systemPaymentLimit: process.env.SYSTEM_PAYMENT_LIMIT ?? "",
@@ -79,3 +88,37 @@ export const config = {
 } as const;
 
 export type Config = typeof config;
+
+export function validateProductionConfig(env: NodeJS.ProcessEnv = process.env): string[] {
+  const isProd =
+    (env.NODE_ENV ?? "").toLowerCase() === "production" ||
+    env.STRICT_PROD === "1" ||
+    (env.STRICT_PROD ?? "").toLowerCase() === "true";
+  if (!isProd) return [];
+
+  const issues: string[] = [];
+  const adminToken = (env.ADMIN_TOKEN ?? "").trim();
+  if (!adminToken || adminToken === "dev-admin-token" || adminToken.length < 24) {
+    issues.push("ADMIN_TOKEN debe estar definido en producción con al menos 24 caracteres aleatorios");
+  }
+  if ((env.DEV_2FA_CODE ?? "").trim() !== "") {
+    issues.push("DEV_2FA_CODE no puede estar activo en producción");
+  }
+  if ((env.DEV_EMAIL_CODE ?? "").trim() !== "") {
+    issues.push("DEV_EMAIL_CODE no puede estar activo en producción");
+  }
+  if (env.SEED_DEMO === "1" || (env.SEED_DEMO ?? "").toLowerCase() === "true") {
+    issues.push("SEED_DEMO no puede estar activo en producción");
+  }
+  if (env.BILLING_AUTO_APPROVE === "1" || (env.BILLING_AUTO_APPROVE ?? "").toLowerCase() === "true") {
+    issues.push("BILLING_AUTO_APPROVE no puede estar activo en producción");
+  }
+  return issues;
+}
+
+export function assertProductionConfig(env: NodeJS.ProcessEnv = process.env): void {
+  const issues = validateProductionConfig(env);
+  if (issues.length > 0) {
+    throw new Error(`Configuración insegura para producción:\n- ${issues.join("\n- ")}`);
+  }
+}

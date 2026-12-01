@@ -41,6 +41,7 @@ from .auth import (
 from .secrets_store import MACHINE_USER, SecretStore
 from .state import load_install_id
 from .ws_client import AgentClient
+from .queue_worker import AgentQueueWorker
 
 log = logging.getLogger("goat7.ui")
 
@@ -301,6 +302,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.phone_trouble.connect(self._on_phone_trouble)
 
         self.client: AgentClient | None = None
+        self._queue_worker: AgentQueueWorker | None = None
         self._client_thread: threading.Thread | None = None
         self._workers: list[FnWorker] = []
         self._scanning = False
@@ -685,10 +687,16 @@ class MainWindow(QtWidgets.QMainWindow):
             daemon=True,
         )
         self._client_thread.start()
+        if config.QUEUE_CONSUMER_ENABLED:
+            self._queue_worker = AgentQueueWorker(self.auth)
+            self._queue_worker.start()
         self._set_conn("conectando…", False)
         log.info("WS hacia %s", config.WS_URL)
 
     def _stop_client(self) -> None:
+        if self._queue_worker is not None:
+            self._queue_worker.stop()
+        self._queue_worker = None
         if self.client is not None:
             self.client.stop()
         self.client = None

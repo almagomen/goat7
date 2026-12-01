@@ -192,7 +192,7 @@
 <div id="app"></div>
 <script>
 const state = {
-  token: localStorage.getItem("s5.panel.token") || "",
+  token: "",
   user: null,
   business: null,
   accounts: [],
@@ -238,7 +238,7 @@ const state = {
   notifications: [],
   notificationsUnread: 0,
   kyc: null,
-  adminToken: localStorage.getItem("s5.panel.adminToken") || "",
+  adminToken: "",
   adminTab: "kyc",
   adminKyc: [],
   adminOutbox: [],
@@ -315,7 +315,6 @@ async function apiAdmin(path, options = {}) {
   try { data = text ? JSON.parse(text) : null; } catch { data = null; }
   if (response.status === 401) {
     state.adminToken = "";
-    localStorage.removeItem("s5.panel.adminToken");
   }
   if (!response.ok) {
     const error = new Error((data && data.error && data.error.message) || (data && data.message) || ("HTTP " + response.status));
@@ -328,7 +327,6 @@ async function apiAdmin(path, options = {}) {
 
 function setToken(token) {
   state.token = token;
-  localStorage.setItem("s5.panel.token", token);
 }
 
 function logout() {
@@ -373,8 +371,6 @@ function logout() {
   state.recoverEmail = "";
   state.error = "";
   state.notice = "";
-  localStorage.removeItem("s5.panel.adminToken");
-  localStorage.removeItem("s5.panel.token");
   render();
 }
 
@@ -2634,7 +2630,6 @@ async function saveAdminToken(form) {
     render();
     return;
   }
-  localStorage.setItem("s5.panel.adminToken", state.adminToken);
   try {
     await loadAdmin();
     state.notice = "Sesión admin iniciada.";
@@ -2651,7 +2646,6 @@ function clearAdminToken() {
   state.adminOutboxSummary = [];
   state.adminOutboxPending = 0;
   state.adminAudit = [];
-  localStorage.removeItem("s5.panel.adminToken");
   state.notice = "";
   state.error = "";
   render();
@@ -3615,6 +3609,10 @@ async function deactivateAccount(id) {
 }
 
 async function boot() {
+  try {
+    localStorage.removeItem("s5.panel.token");
+    localStorage.removeItem("s5.panel.adminToken");
+  } catch { /* ignore */ }
   if (!state.token) {
     renderLogin();
     return;
@@ -3624,7 +3622,6 @@ async function boot() {
     render();
   } catch (error) {
     state.token = "";
-    localStorage.removeItem("s5.panel.token");
     renderLogin(error.message);
   }
 }

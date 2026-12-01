@@ -1,0 +1,17 @@
+{
+  "name": "goat7-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "HOST=0.0.0.0 PORT=3000 SEED_DEMO=1 DB_PATH=./goat7/data/demo/goat7.db KYC_DIR=./goat7/data/demo/kyc RECON_DIR=./goat7/data/demo/recon UPDATE_DIR=./goat7/data/demo/updates EMAIL_CODE_FILE=./goat7/data/demo/email-codes.log node --experimental-strip-types goat7/server/src/index.ts",
+    "start": "node --experimental-strip-types goat7/server/src/index.ts",
+    "build": "npm --prefix goat7/server run typecheck",
+    "lint": "npm --prefix goat7/server run typecheck",
+    "test": "node --experimental-strip-types --test goat7/server/src/security.test.ts"
+  },
+  "dependencies": {
+    "ws": "^8.18.0",
+    "zod": "^3.24.1"
+  }
+}

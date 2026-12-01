@@ -25,6 +25,7 @@ import {
   type EmailCodeCheck,
 } from "./auth.ts";
 import { config } from "./config.ts";
+import { applySecurityHeaders, sendPreflight } from "./http-security.ts";
 import { all, audit, newId, nowIso, one, run, tx } from "./db.ts";
 import { logEmailCode } from "./mail.ts";
 import { creditsView, ledger, topUp, verifyLedger } from "./credits.ts";
@@ -92,9 +93,6 @@ function json(res: ServerResponse, status: number, body: unknown): void {
     "content-type": "application/json; charset=utf-8",
     "content-length": Buffer.byteLength(payload),
     "cache-control": "no-store",
-    "access-control-allow-origin": "*",
-    "access-control-allow-headers": "authorization, content-type",
-    "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
   });
   res.end(payload);
 }
@@ -212,7 +210,7 @@ function userByEmail(email: string): UserRow | undefined {
 }
 
 function checkTotp(row: UserRow, code: unknown): boolean {
-  const dev = process.env.DEV_2FA_CODE;
+  const dev = config.isProduction ? "" : (process.env.DEV_2FA_CODE ?? "");
   if (dev && typeof code === "string" && code === dev) return true;
   if (!row.totp_secret) return true;
   if (typeof code !== "string") return false;
@@ -220,7 +218,7 @@ function checkTotp(row: UserRow, code: unknown): boolean {
 }
 
 function checkLoginSecondFactor(row: UserRow, code: unknown): boolean {
-  const dev = process.env.DEV_2FA_CODE;
+  const dev = config.isProduction ? "" : (process.env.DEV_2FA_CODE ?? "");
   if (dev && typeof code === "string" && code === dev) return true;
   if (typeof code !== "string" || code.trim() === "") return false;
   return verifySecondFactor(row.id, code.trim());
@@ -905,7 +903,9 @@ async function handleAuth(req: IncomingMessage, res: ServerResponse, path: strin
       });
       return true;
     }
-    const dev = process.env.DEV_EMAIL_CODE ?? process.env.DEV_2FA_CODE ?? "";
+    const dev = config.isProduction
+      ? ""
+      : (process.env.DEV_EMAIL_CODE ?? process.env.DEV_2FA_CODE ?? "");
     const outcome: EmailCodeCheck =
       dev && code === dev ? "ok" : verifyEmailCode(user.id, code);
     if (outcome === "locked") {
@@ -1245,7 +1245,9 @@ async function handleAuth(req: IncomingMessage, res: ServerResponse, path: strin
       return true;
     }
     const code = optStr(body.twoFactorCode, 20) ?? "";
-    const dev = process.env.DEV_EMAIL_CODE ?? process.env.DEV_2FA_CODE ?? "";
+    const dev = config.isProduction
+      ? ""
+      : (process.env.DEV_EMAIL_CODE ?? process.env.DEV_2FA_CODE ?? "");
     const outcome: EmailCodeCheck = dev && code === dev ? "ok" : verifyEmailCode(session.userId, code);
     if (outcome === "locked") {
       json(res, 429, {
@@ -1619,13 +1621,10 @@ export async function handleHttp(
   const url = new URL(req.url ?? "/", "http://localhost");
   const path = url.pathname;
 
+  applySecurityHeaders(req, res);
+
   if (req.method === "OPTIONS") {
-    res.writeHead(204, {
-      "access-control-allow-origin": "*",
-      "access-control-allow-headers": "authorization, content-type",
-      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
-    });
-    res.end();
+    sendPreflight(req, res);
     return;
   }
 

@@ -1,0 +1,29 @@
+# Caddyfile de GOAT7 en modo IP / HTTP temporal (sin dominio aún)
+# IMPORTANTE: NO incluye Strict-Transport-Security (HSTS) para evitar que los
+# navegadores bloqueen el acceso HTTP antes de asignar un dominio con HTTPS.
+:80 {
+	encode gzip zstd
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# WebSocket persistente del agente de escritorio (Android/Chrome)
+	handle /device-agent* {
+		reverse_proxy 127.0.0.1:8787 {
+			transport http {
+				read_timeout 1h
+				write_timeout 1h
+			}
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8787 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+}

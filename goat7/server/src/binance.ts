@@ -474,6 +474,72 @@ export async function agentSapiRequest<T>(
   return payload as T;
 }
 
+export interface AssetBalance {
+  asset: string;
+  spot: number;
+  funding: number;
+  total: number;
+}
+
+/**
+ * Consulta saldo libre (Spot + Funding) de un activo en Binance para validar inventario antes de
+ * publicar anuncios SELL.
+ */
+export async function getAvailableAssetBalance(
+  businessId: string,
+  accountId: string,
+  asset: string,
+): Promise<AssetBalance> {
+  const symbol = asset.trim().toUpperCase();
+  const account = one<BinanceAccountRow>(
+    "SELECT * FROM binance_accounts WHERE id = ? AND business_id = ? AND is_active = 1",
+    accountId,
+    businessId,
+  );
+  if (!account) throw new BinanceError("cuenta inexistente", "ACCOUNT_NOT_FOUND", 404);
+  const apiKey = decryptSecret(account.api_key_enc);
+  const apiSecret = decryptSecret(account.api_secret_enc);
+
+  let spot = 0;
+  let funding = 0;
+
+  try {
+    const accountInfo = await binanceRequest<{
+      balances?: Array<{ asset?: unknown; free?: unknown }>;
+    }>("/api/v3/account", { apiKey, apiSecret, signed: true });
+    const entry = (accountInfo?.balances ?? []).find(
+      (item) => String(item.asset ?? "").toUpperCase() === symbol,
+    );
+    const parsed = Number(entry?.free ?? 0);
+    if (Number.isFinite(parsed) && parsed > 0) spot = parsed;
+  } catch (error) {
+    if (error instanceof BinanceError && (error.code === "BINANCE_AUTH" || error.status === 401 || error.status === 403)) {
+      throw error;
+    }
+  }
+
+  try {
+    const fundingRows = await binancePostSigned<unknown>(
+      "/sapi/v1/asset/get-funding-asset",
+      apiKey,
+      apiSecret,
+      { asset: symbol },
+    );
+    const list = Array.isArray(fundingRows) ? fundingRows : [];
+    for (const item of list) {
+      if (!item || typeof item !== "object") continue;
+      const rec = item as { asset?: unknown; free?: unknown };
+      if (String(rec.asset ?? "").toUpperCase() !== symbol) continue;
+      const parsed = Number(rec.free ?? 0);
+      if (Number.isFinite(parsed) && parsed > 0) funding += parsed;
+    }
+  } catch {
+    /* Funding asset endpoint puede no estar habilitado; Spot sigue contando */
+  }
+
+  return { asset: symbol, spot, funding, total: Number((spot + funding).toFixed(8)) };
+}
+
 async function fetchOrderDetail(
   apiKey: string,
   apiSecret: string,

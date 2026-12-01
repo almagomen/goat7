@@ -113,7 +113,8 @@ def _motivo_de_fallo(driver: Any, code: str | None, mensaje: str | None) -> str:
 
 
 def _order_signature_error(data: dict[str, Any]) -> dict[str, Any] | None:
-    ok, reason = order_signature.verify_order(data.get("orderSignature"))
+    expected = data.get("orderMeta") if isinstance(data.get("orderMeta"), dict) else None
+    ok, reason = order_signature.verify_order(data.get("orderSignature"), expected=expected)
     log.info(
         "order_sig execution=%s ok=%s reason=%s enforce=%s",
         data.get("executionId"),

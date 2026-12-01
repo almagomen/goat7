@@ -1,0 +1,34 @@
+[Unit]
+Description=GOAT7 P2P Micro Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=goat7
+Group=goat7
+WorkingDirectory=/opt/goat7/server
+EnvironmentFile=/etc/goat7/micro.env
+Environment="NODE_OPTIONS=--max-old-space-size=256"
+ExecStart=/usr/bin/node --experimental-strip-types src/index.ts
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+
+# Seguridad del proceso en Oracle Free Tier
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictRealtime=true
+ReadWritePaths=/var/lib/goat7 /var/backups/goat7
+
+# Límites conservadores para instancias Free Tier (1 GB RAM E2.1.Micro)
+MemoryHigh=320M
+MemoryMax=448M
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

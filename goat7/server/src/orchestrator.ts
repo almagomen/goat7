@@ -858,7 +858,19 @@ export class Orchestrator {
       ...(payload.args ? { args: payload.args } : {}),
       ...(payload.expected ? { expected: payload.expected } : {}),
       ...(payload.primitives ? { primitives: payload.primitives } : {}),
-      ...(step.kind === "confirm" ? { orderSignature: orderEnvelope(order) } : {}),
+      ...(step.kind === "confirm"
+        ? {
+            orderSignature: orderEnvelope(order),
+            orderMeta: {
+              externalId: order.external_id,
+              amount: order.amount,
+              currency: order.currency,
+              destinationAccount: order.destination_account,
+              destinationBankCode: order.destination_bank_code ?? "",
+              executionRail: order.execution_rail,
+            },
+          }
+        : {}),
       dryRun: execution.dry_run === 1,
       ...(isWeb
         ? { accountRef: execution.account_ref, channel: "BROWSER" }
@@ -1017,9 +1029,22 @@ export class Orchestrator {
   }
 
   onBusinessOffline(businessId: string): void {
-    if (this.offlineSince.has(businessId)) return;
-    this.offlineSince.set(businessId, Date.now());
-    const until = new Date(Date.now() + config.queueHoldTtlMs).toISOString();
+    const existingRow = one<{ offline_since: number }>(
+      "SELECT offline_since FROM business_offline_state WHERE business_id = ?",
+      businessId,
+    );
+    if (this.offlineSince.has(businessId) || existingRow) return;
+    const since = Date.now();
+    this.offlineSince.set(businessId, since);
+    run(
+      `INSERT INTO business_offline_state (business_id, offline_since, updated_at)
+       VALUES (?, ?, ?)
+       ON CONFLICT (business_id) DO NOTHING`,
+      businessId,
+      since,
+      nowIso(),
+    );
+    const until = new Date(since + config.queueHoldTtlMs).toISOString();
     const rows = all<{ id: string }>(
       `SELECT e.id
          FROM executions e JOIN orders o ON o.external_id = e.order_id
@@ -1045,12 +1070,17 @@ export class Orchestrator {
   }
 
   onBusinessOnline(businessId: string): void {
-    const since = this.offlineSince.get(businessId);
+    const persisted = one<{ offline_since: number }>(
+      "SELECT offline_since FROM business_offline_state WHERE business_id = ?",
+      businessId,
+    );
+    const since = this.offlineSince.get(businessId) ?? persisted?.offline_since;
     this.offlineSince.delete(businessId);
+    run("DELETE FROM business_offline_state WHERE business_id = ?", businessId);
     const held = this.heldRows(businessId, "offline");
     if (held.length === 0) return;
-    const outageMs = since ? Date.now() - since : 0;
-    if (since && outageMs >= config.offlineThresholdMs) {
+    const outageMs = since ? Date.now() - since : config.offlineThresholdMs;
+    if (outageMs >= config.offlineThresholdMs) {
       const data: QueueConfirmRequired = {
         items: held.map((row) => ({
           executionId: row.id,

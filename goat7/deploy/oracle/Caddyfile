@@ -1,0 +1,34 @@
+__DOMAIN__ {
+	encode gzip zstd
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# WebSocket persistente del agente de escritorio (Android/Chrome)
+	handle /device-agent* {
+		reverse_proxy 127.0.0.1:8787 {
+			transport http {
+				read_timeout 1h
+				write_timeout 1h
+			}
+		}
+	}
+
+	# Opcional: restringir /admin/* a tu IP fija o VPN (descomentar y reemplazar IP)
+	# @admin_blocked {
+	# 	path /admin/*
+	# 	not remote_ip 203.0.113.10/32
+	# }
+	# respond @admin_blocked 403
+
+	handle {
+		reverse_proxy 127.0.0.1:8787 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+}

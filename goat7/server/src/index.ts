@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { config } from "./config.ts";
+import { assertProductionConfig, config } from "./config.ts";
 import { openDb, one, run, newId, nowIso, audit } from "./db.ts";
 import { hashPassword, purgeExpired } from "./auth.ts";
 import { topUp } from "./credits.ts";
@@ -42,6 +42,7 @@ function seedDemo(): void {
   console.log(`[seed] business=${businessId} user=${email} password=${password}`);
 }
 
+assertProductionConfig();
 openDb();
 seedDemo();
 startSubscriptions();
@@ -100,15 +101,16 @@ const chatOutbox = setInterval(() => {
 }, Math.max(500, config.chatOutboxMs));
 chatOutbox.unref();
 
-server.listen(config.port, () => {
-  console.log(`[goat7] listening on http://127.0.0.1:${config.port}`);
-  console.log(`[goat7] ws endpoint ws://127.0.0.1:${config.port}/device-agent`);
+server.listen(config.port, config.host, () => {
+  console.log(`[goat7] listening on http://${config.host}:${config.port} (env=${config.nodeEnv})`);
+  console.log(`[goat7] ws endpoint ws://${config.host}:${config.port}/device-agent`);
   console.log(`[goat7] db=${config.dbPath} payments=${config.paymentsEnabled}`);
 });
 
 function shutdown(signal: string): void {
   console.log(`[goat7] ${signal}: cerrando`);
   binanceService.stop();
+  adsService.stop();
   clearInterval(deliveryLoop);
   clearInterval(automation);
   clearInterval(chatOutbox);

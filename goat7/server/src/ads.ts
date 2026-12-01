@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { config } from "./config.ts";
-import { agentSapiRequest } from "./binance.ts";
+import { agentSapiRequest, getAvailableAssetBalance } from "./binance.ts";
 import { all, json, newId, nowIso, one, run } from "./db.ts";
 import { checkEntitlement } from "./subscriptions.ts";
 
@@ -15,6 +15,23 @@ export class AdError extends Error {
     this.name = "AdError";
     this.code = code;
     this.status = status;
+  }
+}
+
+export function validateSellInventory(
+  asset: string,
+  requiredAmount: number,
+  available: { spot: number; funding: number; total: number },
+): void {
+  if (!Number.isFinite(requiredAmount) || requiredAmount <= 0) {
+    throw new AdError("initAmount inválido para publicar", "AD_TOTAL_REQUIRED", 422);
+  }
+  if (!Number.isFinite(available.total) || available.total < requiredAmount) {
+    throw new AdError(
+      `saldo insuficiente de ${asset} para publicar venta (requerido ${requiredAmount}, disponible ${available.total} — Spot ${available.spot}, Funding ${available.funding})`,
+      "AD_INSUFFICIENT_BALANCE",
+      422,
+    );
   }
 }
 
@@ -1111,6 +1128,11 @@ export class AdsService {
     const names = json<string[]>(ad.pay_methods, []);
     if (names.length === 0) {
       throw new AdError("el anuncio no tiene métodos de pago", "AD_PAY_METHODS_REQUIRED", 422);
+    }
+
+    if (ad.trade_type === "SELL" && !config.skipBalanceCheck) {
+      const balance = await getAvailableAssetBalance(ad.business_id, ad.account_id, ad.asset);
+      validateSellInventory(ad.asset, Number(total), balance);
     }
 
     let tradeMethods: Array<Record<string, unknown>>;

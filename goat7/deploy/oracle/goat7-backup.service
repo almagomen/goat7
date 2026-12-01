@@ -1,0 +1,14 @@
+[Unit]
+Description=GOAT7 Daily SQLite + Assets Backup
+
+[Service]
+Type=oneshot
+User=goat7
+Group=goat7
+WorkingDirectory=/opt/goat7/server
+EnvironmentFile=/etc/goat7/micro.env
+ExecStart=/usr/bin/node --experimental-strip-types scripts/backup.ts --keep 14
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/goat7 /var/backups/goat7
+PrivateTmp=true

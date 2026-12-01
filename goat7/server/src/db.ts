@@ -683,6 +683,13 @@ const MIGRATIONS: string[] = [
   ALTER TABLE kyc_submissions ADD COLUMN document_size INTEGER;
   ALTER TABLE kyc_submissions ADD COLUMN document_sha256 TEXT;
   `,
+  `
+  CREATE TABLE IF NOT EXISTS business_offline_state (
+    business_id   TEXT PRIMARY KEY REFERENCES businesses(id) ON DELETE CASCADE,
+    offline_since INTEGER NOT NULL,
+    updated_at    TEXT NOT NULL
+  );
+  `,
 ];
 
 let instance: DatabaseSync | null = null;
