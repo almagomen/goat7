@@ -42,7 +42,7 @@ Reglas que no se negocian:
   una key real antes de escribir código.
 - `SILVER_*` (variables del agente), `com.silver5.fakebank` (APK de prueba) y
   `web.silver5.local` (riel web de prueba) se conservan por compatibilidad. El producto se llama
-  GOAT7; esos nombres son legado técnico.
+  GOAT7; esos nombres son legado técnico. El llavero ya usa prefijo `GOAT7-`.
 - Antes de cerrar un cambio: `npm run typecheck` en `goat7/server` y
   `python -m compileall -q goat7/agent/goat7_agent`.
 - Para pruebas, usá otra base y otro puerto (por ejemplo 8799). No ensucies el demo de 8787.
@@ -1023,7 +1023,9 @@ teléfono está desconectado.
 
 - Último `adb devices`: vacío.
 - `devicesOnline=0`.
-- El agente sigue corriendo, pero anunció 0 teléfonos.
+- El agente corre desde `~\GOAT7-Clone`, conectado al WS, con el refresh token migrado y las
+  credenciales BDV visibles en el llavero (`GOAT7-Credenciales-Device`). Anuncia 0 teléfonos
+  porque no hay ninguno conectado.
 - Para la venta de mañana el teléfono no es obligatorio; para compras y automatización bancaria, sí.
 
 ### 7.7 Mensajes y chat
@@ -1051,6 +1053,11 @@ teléfono está desconectado.
 - `publishNow` en API y panel; estado `draft`; endpoint `/publish`.
 - Reprecio ignora borradores y estados cerrados.
 - `priceCeiling` corregido.
+- Rename de llavero `Silver5-*` → `GOAT7-*` (refresh, token de agente y credenciales de
+  dispositivo). Las entradas viejas se migraron al home `~\GOAT7-Clone`; si se vuelve a renombrar
+  la marca, hay que migrar el llavero o las credenciales quedan huérfanas.
+- Agente revalidado tras el rename: `pip install -e`, `compileall`, `goat7-agent --version` y
+  conexión WS correcta.
 
 ---
 
@@ -1182,8 +1189,8 @@ Incluye DB, KYC, recon, updates y la clave maestra. Guardar fuera del repo.
 ### 10.3 Logs
 
 - Servidor: stdout del proceso o `goat7/data/demo/panel.out.log`/`panel.err.log`.
-- Agente: `C:\Users\almag\Silver5-Clone\logs\agent.log` (instalación actual) o el log rotativo
-  configurado por `SILVER_HOME`.
+- Agente: `C:\Users\almag\GOAT7-Clone\logs\agent.log` o el log rotativo configurado por
+  `SILVER_HOME`.
 - Binance: `binance_accounts.last_error`, `binance_order_events`, auditoría.
 
 ### 10.4 Errores típicos
